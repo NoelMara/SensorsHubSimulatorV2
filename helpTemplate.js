@@ -271,7 +271,7 @@ window.HELP_MODAL_HTML = `
             <span>Measures light level. Connect <code>VCC</code>, <code>GND</code>, and signal pin <code>S</code>. Read <code>S</code> with <code>analogRead()</code>. Higher values mean brighter light. Use the slider to change the simulated light.</span>
           </div>
           <div class="help-comp-card">
-            <div class="help-comp-top"><span class="help-comp-icon">&#128293;</span><strong>HW-491</strong></div>
+            <div class="help-comp-top"><span class="help-comp-icon">&#128293;</span><strong>KY-026</strong></div>
             <span>Detects flame or strong infrared light. Connect <code>VCC</code>, <code>GND</code>, digital output <code>DO</code>, and optional analog output <code>AO</code>. <code>DO</code> reads <code>LOW</code> when flame is detected. Read <code>AO</code> with <code>analogRead()</code> for flame strength. Click the sensor or use the slider to change the flame level.</span>
           </div>
           <div class="help-comp-card">
