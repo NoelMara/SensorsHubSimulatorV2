@@ -639,7 +639,7 @@ function parseValue(str) {
     (str.startsWith('"') && str.endsWith('"')) ||
     (str.startsWith("'") && str.endsWith("'"))
   ) {
-    return str.slice(1, -1);
+    return decodeQuotedLiteral(str);
   }
   if (str === 'true') return true;
   if (str === 'false') return false;
@@ -647,13 +647,6 @@ function parseValue(str) {
 
   const n = parseFloat(str);
   if (!isNaN(n)) return n;
-
-  if (
-    (str.startsWith('"') && str.endsWith('"')) ||
-    (str.startsWith("'") && str.endsWith("'"))
-  ) {
-    return str.slice(1, -1);
-  }
 
   return str;
 }
@@ -683,7 +676,7 @@ function parseContent(content) {
     /^"(?:[^"\\]|\\.)*"$/.test(content) ||
     /^'(?:[^'\\]|\\.)*'$/.test(content)
   ) {
-    return content.slice(1, -1);
+    return decodeQuotedLiteral(content);
   }
 
   if (variables[content] !== undefined) {
@@ -701,7 +694,7 @@ function parseContent(content) {
       (p.startsWith('"') && p.endsWith('"')) ||
       (p.startsWith("'") && p.endsWith("'"))
     ) {
-      return p.slice(1, -1);
+      return decodeQuotedLiteral(p);
     }
 
     if (variables[p] !== undefined) return String(variables[p]);
@@ -3454,7 +3447,7 @@ function validateSourceCode(sourceCode, mode) {
     let depth = 0;
     let outsideBlockComment = false;
     const executableAtTopLevel = /^(Serial\.|digitalWrite\s*\(|digitalRead\s*\(|analogWrite\s*\(|delay\s*\(|pinMode\s*\()/;
-    const allowedTopLevel = /^(#|\/\/|\/\*|\*\/|void\s+\w+\s*\(|(?:const\s+)?(?:int|float|long|double|bool|char|byte|String|unsigned)\b|(?:Servo|ESP32Servo)\s+\w+\s*;|[A-Za-z_]\w*(?:::\w+)*\s+\w+\s*\()/;
+    const allowedTopLevel = /^(#|\/\/|\/\*|\*\/|void\s+\w+\s*\(|(?:(?:const|constexpr)\s+)?(?:int|float|long|double|bool|char|byte|String|unsigned)\b|(?:Servo|ESP32Servo)\s+\w+\s*;|[A-Za-z_]\w*(?:::\w+)*\s+\w+\s*\()/;
     for (let lineIndex = 0; lineIndex < sourceLines.length; lineIndex++) {
       const line = sourceLines[lineIndex];
       let codeLine = '';
@@ -3777,7 +3770,7 @@ function runCode() {
     }
 
     if (!inSetup && !inLoop) {
-      const arrayDeclaration = l.match(/^(?:(?:const\s+)?(?:int|float|long|byte|double)\s+)(\w+)\s*\[\s*(\d+)\s*\]\s*(?:=\s*\{(.*?)\})?\s*;?$/);
+      const arrayDeclaration = l.match(/^(?:(?:(?:const|constexpr)\s+)?(?:int|float|long|byte|double)\s+)(\w+)\s*\[\s*(\d+)\s*\]\s*(?:=\s*\{(.*?)\})?\s*;?$/);
       if (arrayDeclaration) {
         const initialValues = arrayDeclaration[3]
           ? arrayDeclaration[3].split(',').map(function(value) { return evaluateLiteral(value); })
@@ -3787,7 +3780,7 @@ function runCode() {
         });
         continue;
       }
-      const vd = l.match(/^(?:const\s+)?(?:int|float|long|byte|double|String|unsigned\s+long|bool|char)\s+(\w+)\s*=\s*(.+);?$/);
+      const vd = l.match(/^(?:(?:const|constexpr)\s+)?(?:int|float|long|byte|double|String|unsigned\s+long|bool|char)\s+(\w+)\s*=\s*(.+);?$/);
       if (vd) variables[vd[1]] = evaluateLiteral(vd[2]);
     }
 
@@ -4437,7 +4430,7 @@ function executeLineWithDelay(line, phase, sourceLine) {
     return true;
   }
 
-  const varDecl = l.match(/^(?:(?:const\s+)?(?:int|float|long|byte|double|String|unsigned\s+long|bool|char)\s+)?(\w+)\s*([+\-*\/]?=)\s*(.+)$/);
+  const varDecl = l.match(/^(?:(?:(?:const|constexpr)\s+)?(?:int|float|long|byte|double|String|unsigned\s+long|bool|char)\s+)?(\w+)\s*([+\-*\/]?=)\s*(.+)$/);
   if (varDecl) {
     const vname = varDecl[1];
     const op = varDecl[2];
@@ -4548,10 +4541,12 @@ function addSerialMessage(msg, newLine) {
 
   if (newLine) {
     serialLineBuffer += msg;
-    var line = document.createElement('div');
-    line.className = 'serial-line';
-    line.textContent = '> ' + serialLineBuffer;
-    out.appendChild(line);
+    String(serialLineBuffer).split('\n').forEach(function(text) {
+      var line = document.createElement('div');
+      line.className = 'serial-line';
+      line.textContent = '> ' + text;
+      out.appendChild(line);
+    });
     serialLineBuffer = '';
     out.scrollTop = out.scrollHeight;
   } else {

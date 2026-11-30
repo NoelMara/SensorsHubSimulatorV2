@@ -133,5 +133,11 @@ vm.runInContext(`
   this.resolved = resolvePin('LED_PIN');
 `, context);
 assert.strictEqual(context.resolved, 2, 'named const-style pin did not resolve');
+assert.match(source, /\(\?:const\|constexpr\)\\s\+\)/, 'constexpr declarations are not recognized');
+const parseValueSection = source.slice(source.indexOf('function parseValue'), source.indexOf('function parseContent'));
+assert.strictEqual((parseValueSection.match(/return decodeQuotedLiteral\(str\);/g) || []).length, 1, 'parseValue still has duplicate string parsing');
+assert.match(source, /return decodeQuotedLiteral\(content\);/, 'quoted content is not decoding escape sequences');
+assert.match(source, /return decodeQuotedLiteral\(p\);/, 'concatenated quoted strings are not decoding escape sequences');
+assert.match(source, /String\(serialLineBuffer\)\.split\('\\n'\)/, 'serial output does not render decoded newlines');
 
 console.log('Simulator fix tests passed.');
