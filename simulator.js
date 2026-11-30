@@ -4552,6 +4552,14 @@ function addSerialMessage(msg, newLine) {
   } else {
     serialLineBuffer += msg;
   }
+  trimSerialOutput(out);
+}
+
+function trimSerialOutput(out) {
+  var maxLines = 500;
+  while (out && out.children.length > maxLines) {
+    out.removeChild(out.firstElementChild);
+  }
 }
 
 function clearSerialOutput() {
@@ -4581,6 +4589,7 @@ function sendSerial() {
     line.className = 'serial-line serial-sent';
     line.textContent = '< ' + val;
     out.appendChild(line);
+    trimSerialOutput(out);
     out.scrollTop = out.scrollHeight;
   }
 

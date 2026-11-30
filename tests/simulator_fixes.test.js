@@ -139,5 +139,8 @@ assert.strictEqual((parseValueSection.match(/return decodeQuotedLiteral\(str\);/
 assert.match(source, /return decodeQuotedLiteral\(content\);/, 'quoted content is not decoding escape sequences');
 assert.match(source, /return decodeQuotedLiteral\(p\);/, 'concatenated quoted strings are not decoding escape sequences');
 assert.match(source, /String\(serialLineBuffer\)\.split\('\\n'\)/, 'serial output does not render decoded newlines');
+assert.match(source, /function trimSerialOutput\(out\)/, 'serial output line limit helper is missing');
+assert.match(source, /var maxLines = 500/, 'serial output line limit is missing');
+assert.match(source, /out\.removeChild\(out\.firstElementChild\)/, 'serial output does not remove oldest lines');
 
 console.log('Simulator fix tests passed.');

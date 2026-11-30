@@ -434,3 +434,39 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 3. Confirm a warning appears if the final route still crosses a component.
 4. Move a component or manually bend the wire.
 5. Confirm the warning clears when the route becomes clear.
+
+## Batch 22 — Constant Declarations and Escaped Serial Strings
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added support for `constexpr` integer and array declarations alongside `const` declarations.
+- Fixed quoted string parsing so escaped newlines, quotes, and backslashes are decoded.
+- Updated the Serial Monitor to display decoded embedded newlines as separate output rows.
+- Added regression checks for `constexpr` declarations, duplicate string parsing, escape decoding, and Serial line rendering.
+- Tested the joystick dual-axis audit item; both `VRX` and `VRY` already resolve correctly, so no joystick code change was required.
+
+### Browser test
+
+1. Run a sketch using `constexpr int LED_PIN = 2;` and confirm the pin resolves.
+2. Print strings containing `\n`, `\"`, and `\\`.
+3. Confirm escaped newlines appear as separate Serial Monitor rows and escaped quotes/backslashes display correctly.
+
+## Enhancement 01 — Serial Monitor Line Limit
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Limited the Serial Monitor to the newest 500 rendered rows.
+- Automatically removes the oldest rows when the limit is exceeded.
+- Applies to both sketch output and messages sent through the Serial input.
+- Preserves scrolling to the newest output.
+- Added regression checks for the 500-row limit and oldest-row removal.
+
+### Browser test
+
+1. Run a sketch that prints 510 numbered messages.
+2. Confirm the visible range starts around `Message 10` and ends at `Message 509`.
+3. Confirm the Serial Monitor remains positioned near the newest output.
