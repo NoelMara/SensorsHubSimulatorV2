@@ -128,8 +128,27 @@ function saveState() {
 
   if (actionHistory.length > 50) actionHistory.shift();
   redoHistory = [];
+  updateHistoryButtons();
   if (typeof scheduleRecoverySave === 'function') scheduleRecoverySave();
 }
+
+function updateHistoryButtons() {
+  var entries = [
+    { id: 'btn-undo', count: actionHistory.length, label: 'Undo' },
+    { id: 'btn-redo', count: redoHistory.length, label: 'Redo' }
+  ];
+  entries.forEach(function(entry) {
+    var button = document.getElementById(entry.id);
+    if (!button) return;
+    button.disabled = entry.count === 0;
+    button.classList.toggle('history-empty', entry.count === 0);
+    button.title = entry.count ? entry.label + ' (' + entry.count + ')' : 'Nothing to ' + entry.label.toLowerCase();
+    var count = button.querySelector('.history-count');
+    if (count) count.textContent = entry.count;
+  });
+}
+
+setTimeout(updateHistoryButtons, 0);
 
 function restoreEditorState(state) {
   components = state.components;
@@ -153,6 +172,7 @@ function undo() {
   var prev = actionHistory.pop();
   restoreEditorState(prev);
   updateStatus('Undo');
+  updateHistoryButtons();
 }
 
 function redo() {
@@ -167,6 +187,7 @@ function redo() {
   var next = redoHistory.pop();
   restoreEditorState(next);
   updateStatus('Redo');
+  updateHistoryButtons();
 }
 
 var canvasLogicalWidth = 0;

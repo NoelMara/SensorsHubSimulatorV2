@@ -470,3 +470,40 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 1. Run a sketch that prints 510 numbered messages.
 2. Confirm the visible range starts around `Message 10` and ends at `Message 509`.
 3. Confirm the Serial Monitor remains positioned near the newest output.
+
+## Enhancement 02 — Escape Cancels Wire Drawing
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Confirmed that pressing **Escape** clears an in-progress wire connection.
+- Redraws the canvas immediately after cancellation so the temporary wire preview disappears.
+- Documented the shortcut in the Help screen and keyboard shortcut list.
+- Added regression checks for the keyboard handler and Help text.
+
+### Browser test
+
+1. Choose the Wire tool and click a component pin.
+2. Move the pointer without clicking a second pin.
+3. Press **Escape**.
+4. Confirm the temporary wire preview disappears and no wire is created.
+
+## Enhancement 03 — Undo/Redo History Indicators
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added visible history counts to the Undo and Redo toolbar buttons.
+- Disabled each button when its corresponding history is empty.
+- Added clearer tooltips such as `Undo (3)` and `Nothing to redo`.
+- Refreshes the counts after saving a state, undoing, and redoing.
+- Added regression checks for button counts, disabled states, and styling.
+
+### Browser test
+
+1. Refresh the simulator and confirm Undo and Redo are disabled with count `0`.
+2. Add or move a component and confirm the Undo count increases.
+3. Click Undo and confirm the Redo count increases.
+4. Click Redo and confirm the counts update again.

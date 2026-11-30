@@ -329,6 +329,9 @@ html, body {
 /* ── Icon-only buttons (label hidden, tooltip stays) ── */
 .btn.icon-only { width: 38px; padding: 0; font-size: 14px; }
 .btn.icon-only .btn-label { display: none; }
+.btn.history-empty { opacity: 0.42; cursor: default; }
+.btn.history-empty:hover { transform: none; box-shadow: none; color: var(--text-dim); border-color: var(--border); }
+.history-count { margin-left: 2px; font-size: 9px; font-weight: 700; color: var(--text-dim); }
 
 /* ── Segmented Wire / Move / Delete ──
    Uses :not(.active/.green/.red) so it never fights the colour classes */

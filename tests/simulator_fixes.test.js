@@ -118,6 +118,13 @@ const interactionSource = fs.readFileSync('interaction.js', 'utf8');
 assert.match(interactionSource, /function validateAutomaticWireRoute\(wire\)/, 'wire route validation is missing');
 assert.match(interactionSource, /Wire route is crowded; move components or bend the wire manually/, 'crowded wire warning is missing');
 assert.match(interactionSource, /validateAutomaticWireRoute\(w\)/, 'automatic routes are not validated');
+assert.match(interactionSource, /if \(e\.key === 'Escape'\)[\s\S]*wireStart = null/, 'Escape does not cancel an in-progress wire');
+assert.match(helpSource, /Cancel the current wire or close the help modal/, 'Escape wire-cancel help text is missing');
+assert.match(htmlSource, /id="btn-undo"[\s\S]*history-count/, 'undo history count is missing');
+assert.match(htmlSource, /id="btn-redo"[\s\S]*history-count/, 'redo history count is missing');
+assert.match(componentSource, /function updateHistoryButtons\(\)/, 'history button updater is missing');
+assert.match(componentSource, /button\.disabled = entry\.count === 0/, 'history buttons are not disabled when empty');
+assert.match(styleSource, /\.btn\.history-empty/, 'empty history button styling is missing');
 
 const context = { variables: { LED_PIN: 2 } };
 vm.createContext(context);
