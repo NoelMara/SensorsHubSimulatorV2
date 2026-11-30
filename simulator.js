@@ -4618,8 +4618,11 @@ function toggleSound() {
   }
   if (btn) {
     btn.classList.toggle('green', soundEnabled);
-    btn.querySelector('.btn-label').textContent = soundEnabled ? 'Sound On' : 'Sound Off';
-    btn.querySelector('.sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+    var soundLabel = btn.querySelector('.btn-label, .sound-label');
+    var soundIcon = btn.querySelector('.sound-icon');
+    if (soundLabel) soundLabel.textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+    if (soundIcon) soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+    btn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
   }
   refreshBuzzerAudio();
 }

@@ -125,6 +125,9 @@ assert.match(htmlSource, /id="btn-redo"[\s\S]*history-count/, 'redo history coun
 assert.match(componentSource, /function updateHistoryButtons\(\)/, 'history button updater is missing');
 assert.match(componentSource, /button\.disabled = entry\.count === 0/, 'history buttons are not disabled when empty');
 assert.match(styleSource, /\.btn\.history-empty/, 'empty history button styling is missing');
+assert.match(htmlSource, /id="menu-more"[\s\S]*id="btn-sound"/, 'sound control is not in More menu');
+assert.doesNotMatch(htmlSource.slice(0, htmlSource.indexOf('<!-- Dropdown menus')), /id="btn-sound"/, 'sound control is still in the main toolbar');
+assert.match(source, /querySelector\('\.btn-label, \.sound-label'\)/, 'sound toggle does not support the More menu label');
 
 const context = { variables: { LED_PIN: 2 } };
 vm.createContext(context);

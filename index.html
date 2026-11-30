@@ -58,9 +58,6 @@
   <button class="btn icon-only" onclick="toggleSerial()" title="Serial monitor">
     <span>⌨</span><span class="btn-label">Serial</span>
   </button>
-  <button class="btn icon-only" id="btn-sound" onclick="toggleSound()" title="Toggle buzzer sound">
-    <span class="sound-icon">🔇</span><span class="btn-label">Sound Off</span>
-  </button>
   <button class="btn icon-only" id="btn-toggle-code" onclick="toggleCodePanel()" title="Toggle editor">
     <span>{ }</span><span class="btn-label">Editor</span>
   </button>
@@ -117,6 +114,7 @@
   </div>
 </div>
 <div class="menu-pop" id="menu-more">
+  <button class="menu-item" id="btn-sound" onclick="toggleSound(); closeMenus()" title="Toggle buzzer sound"><span class="sound-icon">🔇</span> <span class="sound-label">Sound Off</span></button>
   <button class="menu-item" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-pressed="true">◈ Show component state</button>
   <button class="menu-item" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true">⟂ Hide wire controls</button>
   <button class="menu-item" id="btn-reset-wire" onclick="closeMenus(); resetSelectedWireRoute()">↻ Reset selected wire</button>
