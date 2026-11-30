@@ -373,8 +373,8 @@ html, body {
   position: fixed; z-index: 500; min-width: 190px; padding: 6px;
   display: none; flex-direction: column; gap: 2px;
   border-radius: 14px; border: 1px solid var(--border-strong);
-  background: rgba(8,16,26,0.97); backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(8,16,26,0.58); backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
   box-shadow: var(--shadow-lg);
 }
 .menu-pop.open { display: flex; }
@@ -384,6 +384,7 @@ html, body {
   color: var(--accent); font-size: 9px; font-weight: 800;
   letter-spacing: 0.08em; text-transform: uppercase;
 }
+#btn-wire-controls { order: -1; }
 .lesson-group-title:first-child { border-top: 0; margin-top: 2px; }
 #menu-lessons { max-height: min(72vh, 560px); overflow-y: auto; }
 .lesson-board-switch { display: flex; gap: 4px; padding: 2px 2px 8px; }
@@ -691,6 +692,30 @@ canvas {
   top: 16px; left: 16px; padding: 8px 14px;
   font-size: 10px; font-weight: 600; display: none;
 }
+
+/* ── Component state dashboard ── */
+#component-dashboard {
+  position: absolute; top: 16px; right: 16px; z-index: 20;
+  width: 238px; max-height: min(300px, calc(100% - 32px));
+  border: 1px solid var(--border-strong); border-radius: 14px;
+  background: rgba(7,14,22,0.20); box-shadow: var(--shadow-md);
+  backdrop-filter: blur(14px) saturate(125%); -webkit-backdrop-filter: blur(14px) saturate(125%); overflow: hidden;
+  pointer-events: auto;
+}
+.dashboard-header { display:flex; align-items:center; justify-content:space-between;
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+#dashboard-count { color: var(--text-dim); font-size: 10px; }
+#component-dashboard.collapsed #component-dashboard-list { display:none; }
+#component-dashboard.mobile-hidden { display:none; }
+#component-dashboard-list { max-height: 250px; overflow-y: auto; }
+.dashboard-row { display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.045); font-size: 10px; }
+.dashboard-name { color: var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dashboard-value { flex: 0 0 auto; color: var(--text-dim); font-weight:700; }
+.dashboard-value.on { color: var(--green); } .dashboard-value.warn { color: #ffcc44; }
+.dashboard-value.danger { color: #ff707b; } .dashboard-value.sensor { color: #7bdcff; }
+.dashboard-empty { padding: 12px; color: var(--text-dim); font-size: 10px; line-height: 1.4; }
 
 /* ── Connection alert ── */
 @keyframes alertPop {
@@ -1431,6 +1456,17 @@ canvas {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     height: min(36vh, 260px);
   }
+  #component-dashboard { right: 10px; top: 10px; width: 205px; }
+  #component-dashboard.mobile-visible { display:block; }
+  #menu-file, #menu-lessons, #menu-more {
+    width: auto; max-width: calc(100vw - 24px); min-width: 190px;
+  }
+  #menu-lessons { width: min(300px, calc(100vw - 24px)); }
+  .menu-pop { padding: 6px; gap: 2px; }
+  .menu-item { padding: 10px 12px; font-size: 11px; }
+  .lesson-board-switch { gap: 4px; padding: 2px 2px 8px; }
+  .lesson-board-tab { padding: 8px 10px; font-size: 10px; }
+  .lesson-group-title { margin: 7px 8px 3px; padding-top: 5px; font-size: 9px; }
 
   #comp-tooltip { display: none !important; }
   #mode-badge   { display: none; }

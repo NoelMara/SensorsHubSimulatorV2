@@ -45,6 +45,8 @@ assert.match(source, /Stopping removes power, so an overheating but undamaged LE
 assert.match(drawingSource, /Date\.now\(\) - c\.state\.unsafeSince/, 'LED burnout is not updated while time passes');
 assert.match(helpSource, /GPIO &#8594; resistor &#8594; LED \+/, 'LED safety help card is missing');
 assert.match(helpSource, /<strong>Resistor<\/strong>/, 'resistor help card is missing');
+assert.match(helpSource, /Show component state/, 'component state help instruction is missing');
+assert.match(helpSource, /Check the circuit/, 'check circuit help instruction is missing');
 assert.match(lessonSource, /led_resistor:/, 'safe LED lesson is missing');
 assert.match(lessonSource, /placeLessonComponent\('resistor', 320, 190\)/, 'safe LED lesson resistor placement is missing');
 assert.match(lessonSource, /connectLessonPins\(led, '\+', resistor, 'B'\)/, 'safe LED lesson series wiring is missing');
@@ -97,6 +99,25 @@ assert.match(lessonSource, /requestLessonLoad\(id, lesson\.title\)/, 'custom les
 assert.match(htmlSource, /function requestLessonLoad\(lessonId, lessonTitle\)/, 'lesson popup function is missing');
 assert.match(htmlSource, /Load lesson/, 'lesson popup load button is missing');
 assert.match(htmlSource, /function chooseLessonLoad\(choice\)/, 'lesson popup handler is missing');
+assert.match(htmlSource, /id="component-dashboard"/, 'component state dashboard is missing');
+assert.match(htmlSource, /function valueText\(c\)/, 'component state dashboard formatter is missing');
+assert.match(htmlSource, /setInterval\(render, 250\)/, 'component state dashboard refresh is missing');
+assert.match(htmlSource, /function toggleComponentDashboard\(\)/, 'component state dashboard toggle is missing');
+assert.match(htmlSource, /id="btn-component-dashboard"/, 'component state dashboard menu control is missing');
+assert.match(htmlSource, /Show component state/, 'component state menu icon is missing');
+assert.doesNotMatch(styleSource, /#btn-component-dashboard::before/, 'component state menu still uses a pseudo-element icon');
+assert.match(htmlSource, /class="collapsed mobile-hidden"/, 'component state dashboard is not disabled by default');
+assert.match(htmlSource, /matchMedia\('\(max-width: 700px\)'\)/, 'mobile dashboard behavior is missing');
+assert.match(styleSource, /#component-dashboard \{/, 'component state dashboard styling is missing');
+assert.match(styleSource, /#component-dashboard\.collapsed #component-dashboard-list/, 'dashboard collapse styling is missing');
+assert.match(styleSource, /#component-dashboard\.mobile-hidden \{ display:none; \}/, 'mobile dashboard hiding is missing');
+assert.match(styleSource, /#btn-wire-controls \{ order: -1; \}/, 'wire controls action is not prioritized in More menu');
+assert.match(styleSource, /background: rgba\(8,16,26,0\.58\); backdrop-filter: blur\(16px\)/, 'More menu glass styling is missing');
+assert.match(styleSource, /#menu-file, #menu-lessons, #menu-more/, 'mobile menu edge spacing is missing');
+const interactionSource = fs.readFileSync('interaction.js', 'utf8');
+assert.match(interactionSource, /function validateAutomaticWireRoute\(wire\)/, 'wire route validation is missing');
+assert.match(interactionSource, /Wire route is crowded; move components or bend the wire manually/, 'crowded wire warning is missing');
+assert.match(interactionSource, /validateAutomaticWireRoute\(w\)/, 'automatic routes are not validated');
 
 const context = { variables: { LED_PIN: 2 } };
 vm.createContext(context);

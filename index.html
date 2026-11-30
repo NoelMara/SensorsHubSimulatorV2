@@ -117,6 +117,7 @@
   </div>
 </div>
 <div class="menu-pop" id="menu-more">
+  <button class="menu-item" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-pressed="true">◈ Show component state</button>
   <button class="menu-item" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true">⟂ Hide wire controls</button>
   <button class="menu-item" id="btn-reset-wire" onclick="closeMenus(); resetSelectedWireRoute()">↻ Reset selected wire</button>
   <button class="menu-item" onclick="closeMenus(); resetAllWireRoutes()">↻ Reset all wire routes</button>
@@ -192,6 +193,16 @@
         <div id="comp-tooltip"></div>
         <div id="zoom-badge">100%</div>
         <div id="connection-toast" class="connection-toast hidden"></div>
+
+        <section id="component-dashboard" class="collapsed mobile-hidden" aria-live="polite">
+          <div class="dashboard-header">
+            <span class="dashboard-title">COMPONENT STATE</span>
+            <span id="dashboard-count">0</span>
+          </div>
+          <div id="component-dashboard-list">
+            <div class="dashboard-empty">Add a component to inspect its state.</div>
+          </div>
+        </section>
 
         <div id="conn-alert" class="conn-alert hidden">
           <span id="conn-alert-text"></span>
@@ -1021,6 +1032,92 @@ document.addEventListener('DOMContentLoaded', function() {
 window.addEventListener('resize', function() {
   if (typeof syncSparkCanvas === 'function') syncSparkCanvas();
 });
+
+/* ============================================================
+   COMPONENT STATE DASHBOARD
+   ============================================================ */
+(function() {
+  var labels = {
+    esp32: 'ESP32', pico: 'Pico', led: 'LED', resistor: 'Resistor',
+    ultrasonic: 'HC-SR04', dht: 'DHT22', pir: 'PIR', ldr: 'LDR',
+    button: 'Button', joystick: 'Joystick', ky004: 'KY-004', flame: 'Flame',
+    hw201: 'HW-201', sw420: 'SW-420', servo: 'Servo', buzzer: 'Buzzer',
+    ssd1306: 'SSD1306'
+  };
+
+  function valueText(c) {
+    var s = c.state || {};
+    if (c.type === 'led') {
+      if (s.damaged) return ['BURNED', 'danger'];
+      if (s.unsafeSince) return ['HOT · ' + Math.round((s.brightness || 0) * 100) + '%', 'warn'];
+      return [s.on ? Math.round((s.brightness == null ? 1 : s.brightness) * 100) + '%' : 'OFF', s.on ? 'on' : 'dim'];
+    }
+    if (c.type === 'resistor') return [(s.resistance || 200) + ' Ω', 'neutral'];
+    if (c.type === 'dht') return [String(s.temperature ?? 25) + '°C · ' + String(s.humidity ?? 55) + '% RH', 'sensor'];
+    if (c.type === 'ultrasonic') return [String(s.distance ?? 100) + ' cm', 'sensor'];
+    if (c.type === 'servo') return [String(Math.round(s.angle ?? 90)) + '°', 'on'];
+    if (c.type === 'buzzer') return [s.playing ? String(s.frequency || 0) + ' Hz' : 'OFF', s.playing ? 'on' : 'dim'];
+    if (c.type === 'joystick') return ['X ' + (s.vx ?? 2048) + ' · Y ' + (s.vy ?? 2048), 'sensor'];
+    if (c.type === 'ldr') return [String(s.light ?? 2000), 'sensor'];
+    if (c.type === 'pir') return [s.motion ? 'MOTION' : 'STILL', s.motion ? 'warn' : 'dim'];
+    if (c.type === 'button' || c.type === 'ky004') return [s.pressed ? 'PRESSED' : 'RELEASED', s.pressed ? 'on' : 'dim'];
+    if (c.type === 'flame' || c.type === 'hw201' || c.type === 'sw420') return [s.detected ? 'DETECTED' : 'CLEAR', s.detected ? 'warn' : 'dim'];
+    if (c.type === 'ssd1306') return [s.display ? 'DISPLAY ACTIVE' : 'READY', 'sensor'];
+    return [s.on ? 'ON' : 'READY', s.on ? 'on' : 'neutral'];
+  }
+
+  function render() {
+    var list = document.getElementById('component-dashboard-list');
+    var count = document.getElementById('dashboard-count');
+    if (!list || typeof components === 'undefined') return;
+    if (count) count.textContent = components.length;
+    if (!components.length) {
+      list.innerHTML = '<div class="dashboard-empty">Add a component to inspect its state.</div>';
+      return;
+    }
+    list.innerHTML = components.map(function(c, i) {
+      var result = valueText(c);
+      return '<div class="dashboard-row"><span class="dashboard-name">' +
+        (labels[c.type] || c.type) + ' ' + (i + 1) + '</span><span class="dashboard-value ' +
+        result[1] + '">' + result[0] + '</span></div>';
+    }).join('');
+  }
+
+  setInterval(render, 250);
+  document.addEventListener('sim:run', render);
+  document.addEventListener('sim:stop', render);
+  setTimeout(render, 100);
+  setTimeout(function() {
+    var dashboardButton = document.getElementById('btn-component-dashboard');
+    if (dashboardButton) dashboardButton.textContent = '◉ Show component state';
+  }, 0);
+})();
+
+function toggleComponentDashboard() {
+  var panel = document.getElementById('component-dashboard');
+  var button = document.getElementById('btn-component-dashboard');
+  if (!panel || !button) return;
+  var collapsed = panel.classList.contains('collapsed');
+  panel.classList.toggle('collapsed', !collapsed);
+  panel.classList.toggle('mobile-hidden', !collapsed);
+  collapsed = !collapsed;
+  button.textContent = collapsed ? '◉ Show component state' : '◉ Hide component state';
+  button.setAttribute('aria-pressed', collapsed ? 'false' : 'true');
+  button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+}
+
+(function() {
+  if (window.matchMedia && window.matchMedia('(max-width: 700px)').matches) {
+    var panel = document.getElementById('component-dashboard');
+    var button = document.getElementById('btn-component-dashboard');
+    if (panel && button) {
+      panel.classList.add('collapsed', 'mobile-hidden');
+      button.textContent = 'Show component state';
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-expanded', 'false');
+    }
+  }
+})();
 
 /* ============================================================
    STATUS TYPEWRITER

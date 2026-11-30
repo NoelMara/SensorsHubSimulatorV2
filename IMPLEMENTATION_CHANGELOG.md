@@ -383,3 +383,54 @@ Place any component, then choose a lesson. Confirm the custom popup appears. Cho
 ### Browser test
 
 Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and confirm only Pico lessons appear. Click **ESP32** again to switch back.
+
+## Batch 20 — Optional Component State Dashboard
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added a live Component State Dashboard for the simulator canvas.
+- Added readable state summaries for LEDs, resistors, sensors, inputs, servos, buzzers, joysticks, and the OLED display.
+- Added a toggle under **More** so the dashboard can be shown or hidden without covering the workspace.
+- Made the dashboard hidden by default on every startup, including mobile devices.
+- Added a translucent glass style with blur so the canvas remains visible behind the panel.
+- Matched the dashboard menu icon and spacing with the existing More-menu controls.
+- Added regression checks for the dashboard, toggle behavior, mobile hiding, and styling.
+
+### Browser test
+
+1. Refresh the simulator and confirm the dashboard is not visible initially.
+2. Open **More** and choose **◉ Show component state**.
+3. Add components and run a lesson; confirm their live states appear in the dashboard.
+4. Open **More** again and choose **◉ Hide component state**.
+5. Repeat on a narrow mobile viewport and confirm the dashboard does not block the canvas unless enabled.
+
+
+### Verification
+
+- `node tests/simulator_fixes.test.js` passes.
+- JavaScript syntax checks pass.
+- Staged diff whitespace checks pass.
+
+## Batch 21 — Crowded Wire Route Warning
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added a final validation pass for automatically routed wires.
+- Checks the complete wire path against component obstacles after routing and re-routing.
+- Excludes the wire’s own start and end components from collision checks.
+- Stores a route warning on wires that still cross a component after all routing attempts.
+- Shows a clear toast recommending that the user move components or bend the wire manually.
+- Clears the warning automatically when a later route becomes clear.
+- Added regression checks for the route validator and warning text.
+
+### Browser test
+
+1. Place several components close together.
+2. Connect pins so an automatic route must pass through a crowded area.
+3. Confirm a warning appears if the final route still crosses a component.
+4. Move a component or manually bend the wire.
+5. Confirm the warning clears when the route becomes clear.

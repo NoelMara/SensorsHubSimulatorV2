@@ -184,6 +184,7 @@ function resetSelectedWireRoute() {
   selectedWire.waypoints = simplifyWirePath(
     buildWireWaypoints(p1, p2, [], 0, selectedWire.lane)
   );
+  validateAutomaticWireRoute(selectedWire);
   window._routingWire = null;
   syncWireEndpoints(selectedWire);
   updateStatus('Wire route reset');
@@ -217,6 +218,7 @@ function resetAllWireRoutes() {
       var routedWire = buildPreferredWireRoute(p1, p2, w, 0);
       w.waypoints = simplifyWirePath(routedWire.waypoints);
       w.lane = routedWire.lane;
+      validateAutomaticWireRoute(w);
       syncWireEndpoints(w);
     });
   } finally {
@@ -821,6 +823,27 @@ function wirePathBlocked(points, excludeComps) {
   return false;
 }
 
+function validateAutomaticWireRoute(wire) {
+  if (!wire || wire.autoRoute === false) return false;
+  var startPin = findPinById(wire.pin1Id);
+  var endPin = findPinById(wire.pin2Id);
+  var excluded = [];
+  var startOwner = startPin && findPinOwner(startPin);
+  var endOwner = endPin && findPinOwner(endPin);
+  if (startOwner) excluded.push(startOwner);
+  if (endOwner && endOwner !== startOwner) excluded.push(endOwner);
+  var points = [{ x: wire.x1, y: wire.y1 }]
+    .concat(wire.waypoints || [])
+    .concat([{ x: wire.x2, y: wire.y2 }]);
+  var blocked = wirePathBlocked(points, excluded);
+  var wasBlocked = !!wire.routeWarning;
+  wire.routeWarning = blocked ? 'Wire route is crowded; move components or bend the wire manually.' : '';
+  if (blocked && !wasBlocked) {
+    showConnectionToast(wire.routeWarning);
+  }
+  return blocked;
+}
+
 function wirePathNearUnrelatedPin(points, startPin, endPin) {
   function pointSegmentDistanceSquared(px, py, ax, ay, bx, by) {
     var dx = bx - ax;
@@ -1215,6 +1238,7 @@ function rerouteAllAutomaticWires() {
       var routedWire = buildPreferredWireRoute(p1, p2, w, 0);
       w.waypoints = simplifyWirePath(routedWire.waypoints);
       w.lane = routedWire.lane;
+      validateAutomaticWireRoute(w);
     });
   } finally {
     window._routingWire = null;
@@ -1259,6 +1283,7 @@ function rerouteAutomaticWires(onlyComp) {
       var routedWire = buildPreferredWireRoute(p1, p2, w, 0);
       w.waypoints = simplifyWirePath(routedWire.waypoints);
       w.lane = routedWire.lane;
+      validateAutomaticWireRoute(w);
       window._routingWire = null;
     });
   }

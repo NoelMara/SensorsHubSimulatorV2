@@ -156,6 +156,22 @@ window.HELP_MODAL_HTML = `
           </div>
         </div>
 
+        <div class="help-step">
+          <div class="help-step-badge">&#9673;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Show component state</div>
+            <div class="help-step-desc">Open the <strong>&#8943; More</strong> menu and choose <strong>Show component state</strong> to display live values such as LED brightness, sensor readings, button state, servo angle, and resistor value. Choose it again to hide the panel. It starts hidden so it does not cover the canvas.</div>
+          </div>
+        </div>
+
+        <div class="help-step">
+          <div class="help-step-badge">&#10003;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Check the circuit</div>
+            <div class="help-step-desc">Open the <strong>&#8943; More</strong> menu and choose <strong>Check circuit</strong> to find components with missing required connections, such as power, ground, or signal wires.</div>
+          </div>
+        </div>
+
         <div class="help-tip">
           &#127912; <strong>Wire colors:</strong> the color is chosen automatically from the pin type &mdash; red is power, brown is ground, green is a signal, cyan is UART. Use <strong>&#8943; More &rarr; Wire color</strong> to change a selected wire.
         </div>
