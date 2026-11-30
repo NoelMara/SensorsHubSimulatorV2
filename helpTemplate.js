@@ -22,6 +22,7 @@ window.HELP_MODAL_HTML = `
       <button class="help-tab" role="tab" onclick="switchHelpTab('shortcuts',this)">&#9000; Shortcuts</button>
       <button class="help-tab" role="tab" onclick="switchHelpTab('rules',this)">&#128203; Rules</button>
     </div>
+    <div class="help-tab-hint" aria-hidden="true"><span>‹</span><span>Swipe tabs to explore</span><span>›</span></div>
 
     <div class="help-body">
 
@@ -76,9 +77,18 @@ window.HELP_MODAL_HTML = `
           </div>
         </div>
 
+        <div class="help-step">
+          <div class="help-step-badge">7</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Change simulation speed</div>
+            <div class="help-step-desc">Open the clock-marked <strong>Speed</strong> menu beside File and Lessons, then choose <strong>Slow</strong>, <strong>Normal</strong>, or <strong>Fast</strong>. Normal is selected by default.</div>
+          </div>
+        </div>
+
         <div class="help-tip">
           &#128161; <strong>Quick tip:</strong> Open <strong>Lessons</strong> and choose <strong>ESP32 LED Blink</strong> to drop a wired starter project, or place an <strong>ESP32</strong>, wire an LED <strong>+</strong> pin to <code>D2</code>, connect the LED <strong>-</strong> pin to <code>GND</code>, then press <strong>&#9654; Run</strong>.
         </div>
+
       </div>
 
       <div class="help-pane" id="help-pane-wiring">
@@ -328,7 +338,7 @@ window.HELP_MODAL_HTML = `
           </div>
           <div class="help-comp-card">
             <div class="help-comp-top"><span class="help-comp-icon">&#128276;</span><strong>Buzzer</strong></div>
-            <span>Makes a beep sound in projects. Connect <code>+</code> to a GPIO pin and <code>-</code> to <code>GND</code>. Turn on the toolbar's <strong>Sound</strong> button, then use <code>tone(pin, frequency)</code> to play and <code>noTone(pin)</code> to stop.</span>
+            <span>Makes a beep sound in projects. Connect <code>+</code> to a GPIO pin and <code>-</code> to <code>GND</code>. Open <code>More → Sound</code> to enable audio, then use <code>tone(pin, frequency)</code> to play and <code>noTone(pin)</code> to stop.</span>
           </div>
           <div class="help-comp-card">
             <div class="help-comp-top"><span class="help-comp-icon">&#128223;</span><strong>SSD1306</strong></div>

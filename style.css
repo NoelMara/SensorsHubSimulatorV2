@@ -328,7 +328,11 @@ html, body {
 
 /* ── Icon-only buttons (label hidden, tooltip stays) ── */
 .btn.icon-only { width: 38px; padding: 0; font-size: 14px; }
+#btn-speed { min-width: 106px; flex-shrink: 0; }
 .btn.icon-only .btn-label { display: none; }
+.speed-control { display: inline-flex; align-items: center; gap: 5px; color: var(--text-dim); font-size: 10px; white-space: nowrap; }
+.speed-control select { color: var(--text); background: rgba(15,26,38,0.92); border: 1px solid var(--border); border-radius: 7px; padding: 5px 6px; font: inherit; }
+.speed-icon { color: var(--accent); }
 .btn.history-empty { opacity: 0.42; cursor: default; }
 .btn.history-empty:hover { transform: none; box-shadow: none; color: var(--text-dim); border-color: var(--border); }
 .history-count { margin-left: 2px; font-size: 9px; font-weight: 700; color: var(--text-dim); }
@@ -405,6 +409,8 @@ html, body {
   text-align: left; cursor: pointer; width: 100%;
 }
 .menu-item:hover { background: rgba(94,184,255,0.10); color: var(--text-bright); }
+.menu-item.speed-option.active { background: rgba(94,184,255,0.18); border: 1px solid rgba(94,184,255,0.48); color: var(--text-bright); box-shadow: inset 0 0 14px rgba(94,184,255,0.08); }
+.menu-item.speed-option.active::after { content: '✓'; margin-left: auto; color: var(--accent); font-weight: 800; }
 .menu-item.danger:hover { background: rgba(255,112,123,0.12); color: var(--red); }
 
 .recovery-overlay {
@@ -1096,11 +1102,15 @@ canvas {
   border-bottom: 1px solid var(--border);
   background: rgba(8,16,26,0.95);
   flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+  scroll-behavior: smooth; scroll-padding-inline: 28px;
+  box-shadow: inset 18px 0 14px -18px rgba(94,184,255,0.8), inset -18px 0 14px -18px rgba(94,184,255,0.8);
 }
 .help-tabs::-webkit-scrollbar { display: none; }
+.help-tab-hint { display: none; }
 .help-tab {
   padding: 9px 16px 11px; border-radius: 10px 10px 0 0;
   border: 1px solid transparent; border-bottom: none;
+  flex: 0 0 auto;
   background: transparent; color: var(--text-dim);
   font-family: var(--font-ui); font-size: 11px; font-weight: 700;
   cursor: pointer; white-space: nowrap;
@@ -1352,6 +1362,7 @@ canvas {
   .btn { min-height: 34px; padding: 7px 9px; font-size: 10px; gap: 4px; }
   .btn .btn-label { display: none; }
   .btn.icon-only { width: 34px; padding: 0; }
+  #btn-speed { width: 38px; min-width: 38px; padding: 0; }
   .seg .btn { min-height: 30px; padding: 5px 9px; }
   #code-buttons { gap: 8px; padding: 10px; }
   #code-buttons .btn { flex: 1 1 0; min-width: 0; justify-content: center; }
@@ -1485,7 +1496,7 @@ canvas {
   .help-modal-logo { font-size: 18px; }
   .help-tabs {
     position: relative;
-    padding: 10px 14px 36px;
+    padding: 10px 14px;
     gap: 2px;
   }
   .help-tabs::after {
@@ -1505,6 +1516,28 @@ canvas {
     pointer-events: none;
   }
   .help-tab  { padding: 8px 11px 10px; font-size: 10px; }
+  .help-tabs::before,
+  .help-tabs::after { content: none !important; }
+  .help-tab-hint {
+    display: flex;
+    padding: 2px 14px 7px;
+    background: transparent;
+    color: var(--mode-color);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .help-tab-hint span:first-child,
+  .help-tab-hint span:last-child {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .help-tab-hint span:nth-child(2) {
+    flex: 1;
+  }
   .help-body { padding: 18px 16px 6px; }
   .help-comp-grid { grid-template-columns: 1fr 1fr; }
   .help-shortcut-keys { min-width: 120px; }

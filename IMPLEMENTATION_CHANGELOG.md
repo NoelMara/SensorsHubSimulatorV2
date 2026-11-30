@@ -507,3 +507,42 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 2. Add or move a component and confirm the Undo count increases.
 3. Click Undo and confirm the Redo count increases.
 4. Click Redo and confirm the counts update again.
+
+## Enhancement 04 — Help Menu Guidance and Sound Styling
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added simulation speed guidance as step 7 in **Help → Basics**.
+- Placed the Speed instruction directly after “Save or load a project” and before the Quick tip.
+- Removed the duplicate Speed instruction from the Wiring tab.
+- Styled **More → Sound** with the same code-style background and accent color used by `tone(pin, frequency)`.
+- Kept the Buzzer help instructions aligned with the Sound control in the More menu.
+
+### Browser test
+
+1. Open Help → Basics and confirm the order is steps 4, 5, 6, 7, then Quick tip.
+2. Open Help → Wiring and confirm Speed is not listed there.
+3. Open Help → Components and confirm **More → Sound** matches the code styling of `tone(pin, frequency)`.
+
+## Enhancement 05 — Mobile Help Tab Navigation
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Made Help tabs horizontally scrollable on narrow screens without shrinking the tab buttons.
+- Added native touch scrolling so the tab row follows the user’s finger continuously.
+- Centered the selected Help tab automatically after a tab is chosen or changed by swiping the Help content.
+- Added a compact `‹ Swipe tabs to explore ›` cue below the tabs so users can discover the hidden tabs.
+- Blended the cue into the same glass tab-bar background instead of creating a separate panel.
+- Kept vertical Help-content scrolling separate from horizontal tab navigation.
+
+### Browser test
+
+1. Open Help on a narrow mobile viewport.
+2. Drag the tab row left and right and confirm it follows the finger continuously.
+3. Select a tab near either edge and confirm it scrolls into view.
+4. Swipe the Help content left or right and confirm the previous or next tab opens.
+5. Confirm the `‹ Swipe tabs to explore ›` cue does not cover the tab buttons.

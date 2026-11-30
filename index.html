@@ -70,6 +70,9 @@
   <button class="btn" data-menu onclick="toggleMenu('menu-lessons', this)" title="Load a starter project">
     <span>📘</span><span class="btn-label">Lessons ▾</span>
   </button>
+  <button class="btn" id="btn-speed" data-menu onclick="toggleMenu('menu-speed', this)" title="Simulation speed">
+    <span class="speed-icon">◷</span><span class="btn-label">Speed ▾ N</span>
+  </button>
   <button class="btn icon-only" data-menu onclick="toggleMenu('menu-more', this)" title="More actions">
     <span>⋯</span>
   </button>
@@ -123,6 +126,11 @@
   <button class="menu-item" onclick="closeMenus(); resetSelectedWireColor()">↺ Reset wire color</button>
   <button class="menu-item" onclick="closeMenus(); checkCircuit()">✓ Check circuit</button>
   <button class="menu-item danger" onclick="closeMenus(); clearAll()">🗑 Clear all</button>
+</div>
+<div class="menu-pop" id="menu-speed">
+  <button class="menu-item speed-option" data-speed="slow" onclick="setSimulationSpeed('slow'); closeMenus()">◷ Slow</button>
+  <button class="menu-item speed-option active" data-speed="normal" onclick="setSimulationSpeed('normal'); closeMenus()">◷ Normal</button>
+  <button class="menu-item speed-option" data-speed="fast" onclick="setSimulationSpeed('fast'); closeMenus()">◷ Fast</button>
 </div>
 <div id="recovery-overlay" class="recovery-overlay" hidden>
   <div class="recovery-dialog" role="dialog" aria-modal="true" aria-labelledby="recovery-title">

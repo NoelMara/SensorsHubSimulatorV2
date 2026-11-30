@@ -128,6 +128,17 @@ assert.match(styleSource, /\.btn\.history-empty/, 'empty history button styling 
 assert.match(htmlSource, /id="menu-more"[\s\S]*id="btn-sound"/, 'sound control is not in More menu');
 assert.doesNotMatch(htmlSource.slice(0, htmlSource.indexOf('<!-- Dropdown menus')), /id="btn-sound"/, 'sound control is still in the main toolbar');
 assert.match(source, /querySelector\('\.btn-label, \.sound-label'\)/, 'sound toggle does not support the More menu label');
+assert.match(helpSource, /More → Sound/, 'Help still points to the old toolbar Sound control');
+assert.match(helpSource, /Change simulation speed/, 'Speed control help section is missing');
+assert.doesNotMatch(helpSource, /help-shortcut-keys">Speed menu/, 'Speed control is incorrectly listed as a keyboard shortcut');
+assert.match(htmlSource, /id="menu-speed"/, 'simulation speed menu is missing');
+assert.match(htmlSource, /data-speed="slow"/, 'slow speed option is missing');
+assert.match(htmlSource, /class="speed-icon"/, 'speed clock icon is missing');
+assert.match(htmlSource, /id="btn-speed"/, 'speed button update is missing');
+assert.match(styleSource, /\.menu-item\.speed-option\.active/, 'selected speed option styling is missing');
+assert.match(styleSource, /content: '✓'/, 'selected speed checkmark is missing');
+assert.match(source, /function setSimulationSpeed\(speed\)/, 'simulation speed handler is missing');
+assert.match(source, /slow: 180, normal: 50, fast: 15/, 'simulation speed intervals are missing');
 
 const context = { variables: { LED_PIN: 2 } };
 vm.createContext(context);

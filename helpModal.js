@@ -42,7 +42,37 @@
     });
     var pane = document.getElementById('help-pane-' + tabId);
     if (pane) pane.classList.add('active');
-    if (btnEl) btnEl.classList.add('active');
+    if (btnEl) {
+      btnEl.classList.add('active');
+      btnEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }
+
+  function setupHelpSwipe() {
+    var swipeTargets = document.querySelectorAll('.help-body');
+    swipeTargets.forEach(function(target) {
+      if (target.dataset.swipeReady === 'true') return;
+      target.dataset.swipeReady = 'true';
+      var startX = 0;
+      var startY = 0;
+      target.addEventListener('touchstart', function(e) {
+        if (!e.touches || !e.touches[0]) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      target.addEventListener('touchend', function(e) {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        var deltaX = e.changedTouches[0].clientX - startX;
+        var deltaY = e.changedTouches[0].clientY - startY;
+        if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.help-tab'));
+        var activeIndex = tabs.findIndex(function(tab) { return tab.classList.contains('active'); });
+        var nextIndex = activeIndex + (deltaX < 0 ? 1 : -1);
+        if (activeIndex < 0 || nextIndex < 0 || nextIndex >= tabs.length) return;
+        tabs[nextIndex].click();
+        tabs[nextIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }, { passive: true });
+    });
   }
 
   window.openHelp = openHelp;
@@ -62,6 +92,7 @@
 
   document.addEventListener('DOMContentLoaded', function() {
     mountHelpModal();
+    setupHelpSwipe();
     try {
       if (!localStorage.getItem('sh_help_seen')) {
         setTimeout(openHelp, 900);

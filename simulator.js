@@ -4,6 +4,7 @@
 
 let running = false;
 let executionInterval = null;
+let simulatorSpeedMs = 50;
 let variables = {};
 let pinModes = {};
 let pinValues = {};
@@ -3822,9 +3823,29 @@ function runCode() {
   inSetupPhase = setupLines.length > 0;
 
   if (executionInterval) clearInterval(executionInterval);
-  if (!simulatorFastMode) {
-    executionInterval = setInterval(tick, 50);
+  if (!simulatorFastMode) executionInterval = setInterval(tick, simulatorSpeedMs);
+}
+
+function setSimulationSpeed(speed) {
+  var intervals = { slow: 180, normal: 50, fast: 15 };
+  var labels = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+  simulatorSpeedMs = intervals[speed] || intervals.normal;
+  if (running && !simulatorFastMode) {
+    if (executionInterval) clearInterval(executionInterval);
+    executionInterval = setInterval(tick, simulatorSpeedMs);
   }
+  document.querySelectorAll('.speed-option').forEach(function(option) {
+    option.classList.toggle('active', option.getAttribute('data-speed') === speed);
+  });
+  var speedButton = document.getElementById('btn-speed');
+  if (speedButton) {
+    var speedLabel = speedButton.querySelector('.btn-label');
+    if (speedLabel) {
+      var speedLetters = { slow: 'S', normal: 'N', fast: 'F' };
+      speedLabel.textContent = 'Speed ▾ ' + (speedLetters[speed] || speedLetters.normal);
+    }
+  }
+  if (typeof updateStatus === 'function') updateStatus('Simulation speed: ' + (speed || 'normal'));
 }
 
 function runSimulatorTicks(maxTicks) {
