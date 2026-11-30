@@ -663,11 +663,63 @@ function drawAllComponents() {
     else if (c.type === 'hw201')      drawHW201(c);
     else if (c.type === 'buzzer')     drawBuzzer(c);
     else if (c.type === 'ssd1306')    drawSSD1306(c);
+    else if (c.type === 'resistor')  drawResistor(c);
 
     var mcuTypes = ['esp32', 'pico'];
     if (!mcuTypes.includes(c.type) && typeof isComponentWired === 'function' && !isComponentWired(c)) {
       drawNotWiredWarning(c);
     }
+  });
+}
+
+// ==========================================
+// RESISTOR
+// ==========================================
+function drawResistor(c) {
+  var x = c.x, y = c.y, w = 34, h = 12;
+  var wired = typeof isComponentWired === 'function' ? isComponentWired(c) : true;
+
+  c.pins.forEach(function(p) {
+    p.x = p.side === 'left' ? x - 32 : x + 32;
+    p.y = y;
+  });
+
+  ctx.strokeStyle = '#b9c0ce';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+    ctx.moveTo(x - 32, y);
+  ctx.lineTo(x - w / 2, y);
+  ctx.moveTo(x + w / 2, y);
+    ctx.lineTo(x + 32, y);
+  ctx.stroke();
+
+  ctx.fillStyle = wired ? '#d8aa72' : '#684438';
+  ctx.strokeStyle = wired ? '#f0cf9d' : '#a46d5a';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - h / 2, w, h, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  ['#b52e2e', '#20242d', '#70452e'].forEach(function(color, index) {
+    var bandX = x - 12 + index * 8;
+    ctx.fillStyle = color;
+    ctx.fillRect(bandX, y - h / 2 + 1, 3, h - 2);
+  });
+
+  ctx.fillStyle = '#f4e7d2';
+  ctx.font = 'bold 7px JetBrains Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(c.state.label || 'Resistor', x, y - 11);
+
+  c.pins.forEach(function(p) {
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8890a8';
+    ctx.font = 'bold 7.5px JetBrains Mono, monospace';
+    ctx.fillText(p.name, p.x, p.y - 8);
   });
 }
 
@@ -1165,62 +1217,114 @@ function drawPico(c) {
 // ==========================================
 function drawLED(c) {
   var x = c.x, y = c.y, on = !!c.state.on, col = c.state.color;
+  var brightness = typeof c.state.brightness === 'number'
+    ? Math.max(0, Math.min(1, c.state.brightness))
+    : (on ? 1 : 0);
   var wired = typeof isComponentWired === 'function' ? isComponentWired(c) : true;
-  var R = 10;
+  var damaged = !!c.state.damaged;
+  if (c.state.unsafeSince && !damaged) {
+    var unsafeElapsed = Date.now() - c.state.unsafeSince;
+    var burnoutProgress = Math.max(0, 1 - unsafeElapsed / 8000);
+    c.state.brightness = burnoutProgress;
+    if (unsafeElapsed >= 3000) {
+      c.state.damaged = true;
+      c.state.on = false;
+      c.state.brightness = 0;
+      c.state.fault = 'LED burned out — replace it and add a resistor';
+      damaged = true;
+    }
+  }
+  // A warning is informational; only a damaged LED stops emitting light.
+  var powered = on && wired && brightness > 0 && !damaged;
+  var R = 12;
+  var bodyTop = y - 11;
+  var bodyBottom = y + 7;
 
-  if (on && wired) {
-    var grad = ctx.createRadialGradient(x, y, 0, x, y, 22);
-    grad.addColorStop(0, col + 'aa');
+  if (powered) {
+    var grad = ctx.createRadialGradient(x, y, 0, x, y, 28);
+    grad.addColorStop(0, col + 'cc');
     grad.addColorStop(1, col + '00');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.arc(x, y, 28, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowColor = col;
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 24 * brightness;
   }
 
-  ctx.fillStyle = (on && wired) ? col : '#1e1e2a';
+  // Glass dome: a real through-hole LED silhouette with a curved top and flat
+  // lower edge. The flat edge also hints at the cathode side of the package.
+  var glass = ctx.createLinearGradient(x, bodyTop, x, bodyBottom);
+  if (powered) {
+    glass.addColorStop(0, col);
+    glass.addColorStop(0.45, col + 'dd');
+    glass.addColorStop(1, col + '88');
+  } else {
+    glass.addColorStop(0, '#4b5164');
+    glass.addColorStop(1, '#1e2230');
+  }
+  ctx.fillStyle = glass;
+  // Blend the powered glass against the dark canvas so PWM is visible in the
+  // component itself, not only in the outer glow.
+  ctx.globalAlpha = powered ? 0.22 + (brightness * 0.78) : 0.62;
   ctx.beginPath();
-  ctx.arc(x, y, R, 0, Math.PI * 2);
+  ctx.moveTo(x - R, bodyBottom);
+  ctx.lineTo(x - R, y);
+  ctx.arc(x, y, R, Math.PI, 0, false);
+  ctx.lineTo(x + R, bodyBottom);
+  ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = (on && wired) ? col : '#3a3a50';
-  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = powered ? col : '#596176';
+  ctx.lineWidth = 1.25;
   ctx.stroke();
   ctx.shadowBlur = 0;
 
-  ctx.fillStyle = (on && wired) ? '#ffffffaa' : '#333345';
+  ctx.globalAlpha = powered ? Math.max(0.18, brightness) : 1;
+  ctx.fillStyle = powered ? '#ffffffcc' : '#72798c';
   ctx.beginPath();
-  ctx.arc(x - 2, y - 3, 4, 0, Math.PI * 2);
+  ctx.ellipse(x - 4, y - 5, 2.5, 4.5, -0.35, 0, Math.PI * 2);
   ctx.fill();
+  ctx.globalAlpha = 1;
 
-  ctx.fillStyle = (on && wired) ? col : '#5a5a70';
+  ctx.strokeStyle = powered ? '#ffffff88' : '#71788b';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - R + 2, bodyBottom - 1);
+  ctx.lineTo(x + R - 2, bodyBottom - 1);
+  ctx.stroke();
+
+  ctx.fillStyle = powered ? col : '#8f96a8';
   ctx.font = 'bold 7px JetBrains Mono, monospace';
   ctx.textAlign = 'center';
   ctx.fillText(c.state.label, x, y - 15);
 
-  ctx.fillStyle = (on && wired) ? '#fff' : '#333';
+  ctx.fillStyle = powered ? '#fff' : '#8f96a8';
   ctx.font = '7px JetBrains Mono, monospace';
-  ctx.fillText((on && wired) ? 'ON' : 'OFF', x, y + 22);
+  var ledStatusText = damaged ? 'BURNED' : (c.state.unsafeSince ? 'HOT' : (powered ? Math.round(brightness * 100) + '%' : 'OFF'));
+  ctx.fillStyle = damaged ? '#ff707b' : (c.state.unsafeSince ? '#ffcc44' : (powered ? '#fff' : '#8f96a8'));
+  ctx.textAlign = 'left';
+  ctx.fillText(ledStatusText, x + 18, y + 3);
+  ctx.textAlign = 'center';
 
   c.pins.forEach(function(p) {
     var legOffsetX = p.name === '+' ? -6 : 6;
-    var legLength  = p.name === '+' ? 22 : 16;
+    var legLength  = p.name === '+' ? 25 : 18;
 
     p.x = x + legOffsetX;
-    p.y = y + R + legLength;
+    p.y = bodyBottom + legLength;
 
     ctx.strokeStyle = '#b0b8c8';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(x + legOffsetX, y + R);
+    ctx.moveTo(x + legOffsetX, bodyBottom);
     ctx.lineTo(p.x, p.y);
     ctx.stroke();
 
     ctx.strokeStyle = 'rgba(255,255,255,0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x + legOffsetX - 0.5, y + R);
+    ctx.moveTo(x + legOffsetX - 0.5, bodyBottom);
     ctx.lineTo(p.x - 0.5, p.y);
     ctx.stroke();
 

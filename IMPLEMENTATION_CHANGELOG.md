@@ -1,0 +1,385 @@
+# SensorsHub Simulator — Implementation Changelog
+
+This file records all implemented changes, tests, and browser testing instructions.
+
+## Batch 01 — Core Correctness Fixes
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Guarded the try/catch executor so a bare `try {}` cannot reference an undefined catch block.
+- Replaced the fixed 1,000-iteration `while` and `for` safety cap with a 50 ms execution budget.
+- Added a serial/status warning when a condition cannot be evaluated.
+- Added confirmation before loading a starter lesson over an existing project.
+- Added PWM brightness state to LEDs and updated the LED renderer to display partial brightness.
+- Confirmed that const-style declarations use the existing shared variable bucket and resolve named pins correctly.
+
+### Verified audit items
+
+- The reported duplicate quote-detection block was not present in the current `parseContent` implementation.
+- The joystick reader already resolves VRX and VRY independently for each requested MCU pin.
+
+## Batch 02 — Large `for` Loop Fix
+
+**Date:** 2026-11-30
+
+### Problem
+
+The sketch stopped at `999` because simple `for` loops were expanded before execution, and that preprocessing step still had the old 1,000-iteration limit.
+
+### Change
+
+Removed the outdated preprocessing limit so this sketch can reach `4999`:
+
+```cpp
+for (int i = 0; i < 5000; i++) {
+  Serial.println(i);
+}
+```
+
+## Batch 03 — LED Visual Redesign
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Replaced the simple circular LED graphic with a rounded glass-dome body.
+- Added powered and unpowered glass gradients.
+- Added a brightness-scaled colored glow.
+- Added a glass highlight and lower rim detail.
+- Improved the metal leg connection points while preserving `+` and `-` labels.
+- Changed the status text from only `ON/OFF` to a brightness percentage when powered.
+- Preserved existing pin positions, wiring behavior, component state, and simulator logic.
+
+### Reference refinement
+
+- Reviewed real 5 mm through-hole LED references.
+- Refined the body into a curved clear-dome silhouette with a flat lower edge.
+- Added a reflector-style highlight and more realistic lead proportions.
+- Kept the component as code-drawn artwork so it remains scalable and color-aware.
+- Adjusted the glass opacity so low PWM values visibly produce a dim LED body instead of only a slightly weaker glow.
+
+## Files changed across these batches
+
+- `simulator.js`
+- `drawing.js`
+- `lessons.js`
+- `tests/simulator_fixes.test.js`
+
+## Tests
+
+Run from the project folder:
+
+```powershell
+node tests/simulator_fixes.test.js
+```
+
+Also run JavaScript syntax checks:
+
+```powershell
+node --check simulator.js
+node --check drawing.js
+node --check lessons.js
+```
+
+## Browser testing
+
+For the LED redesign:
+
+1. Add an ESP32 and LED.
+2. Connect LED `+` to `D2`.
+3. Connect LED `-` to `GND`.
+4. Run code using `analogWrite(2, 40)`, `analogWrite(2, 220)`, and `analogWrite(2, 0)`.
+5. Confirm the LED changes between dim, bright, and off states.
+
+For the large loop fix, run the 5,000-count sketch described in Batch 02 and confirm output continues beyond `999`.
+
+## Batch 04 — Resistor Component
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added a single fixed-value resistor component to the Peripherals palette.
+- Added two wireable passive pins: `A` and `B`.
+- Added a code-drawn resistor body with leads, color bands, value label, and wiring state.
+- Kept the first version visual and wireable; electrical resistance behavior and automatic LED resistor validation remain future work.
+
+### Browser test
+
+1. Open the Peripherals category.
+2. Add `Resistor`.
+3. Place it between an ESP32 GPIO and an LED `+` pin.
+4. Connect the LED `-` pin to GND.
+5. Confirm both resistor ends can be wired and the `Resistor` label is visible.
+
+### Resistor size and design adjustment
+
+- Reduced the component footprint to `64 × 24`.
+- Reworked the drawn resistor as a compact axial body measuring `34 × 12`.
+- Reduced the bands, label, and lead lengths for more natural proportions.
+- Kept both wire pins aligned with the resized component.
+
+## Batch 05 — LED Resistor Connection Safety
+
+**Date:** 2026-11-30
+
+### Problem fixed
+
+The simulator originally recognized only a direct `MCU pin → LED +` wire. When a resistor was placed between them, the LED did not light because the connection path was not understood.
+
+### Changes
+
+- Added support for the educational series path: `MCU pin → resistor → LED +`.
+- Direct GPIO-to-LED connections now show a protection warning and keep the LED off.
+- Added a visible `FAULT` state to the LED when it is missing a series resistor.
+- A resistor is currently treated as a visual safety component; current and resistance calculations are not yet simulated.
+
+### Browser test
+
+Correct circuit:
+
+```text
+ESP32 D2 → Resistor A
+Resistor B → LED +
+LED − → ESP32 GND
+```
+
+This should allow the LED to light.
+
+Incorrect circuit:
+
+```text
+ESP32 D2 → LED +
+LED − → ESP32 GND
+```
+
+This should show a protection warning and keep the LED off.
+
+## Batch 06 — Delayed Unsafe LED Burnout
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Direct GPIO-to-LED wiring now allows the LED to light briefly instead of failing immediately.
+- Added a three-second simulated overheating period.
+- During overheating, the LED gradually dims and shows `HOT`.
+- After the timer expires, the LED becomes permanently `BURNED` for that component.
+- The program continues running; only the unsafe LED stops working.
+- Safe resistor wiring clears the temporary overheating state for an undamaged LED.
+- The renderer also advances the burnout timer while the sketch is waiting in `delay()`, so the failure is visible even without another `digitalWrite()` call.
+- Fixed the renderer so the temporary overheating warning does not turn the LED off immediately.
+- Slowed the burnout period from 3 seconds to 8 seconds so the dimming effect is easier to observe.
+- Restored visible `HOT` and `BURNED` labels beneath the LED body, with yellow and red status colors.
+- Moved the `HOT`/`BURNED` status text to the right side of the LED so it no longer overlaps the metal legs or pin labels.
+
+### Browser test
+
+1. Connect `D2 → LED +` and `LED − → GND` without a resistor.
+2. Run a sketch that keeps `D2` HIGH.
+3. Confirm the LED lights, dims over about three seconds, then shows `BURNED`.
+4. Confirm a warning recommends adding a `200 Ω` resistor.
+5. Reset or replace the LED, then use `D2 → resistor → LED +` to verify normal operation.
+
+## Batch 07 — Compact LED Safety Help
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added a short `LED safety` card to the Help button’s Components tab.
+- Added a short `Resistor` card explaining its two-sided connection.
+- Kept the guidance next to the existing LED and component information instead of adding a long separate lesson.
+
+### Browser test
+
+Open **Help → Components** and confirm the LED safety and resistor cards are visible.
+
+## Batch 11 — Simplified Resistor and Fade Lesson Naming
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Changed the visible component name to `Resistor`.
+- Changed the stored resistor value to `200 Ω`.
+- Updated the resistor color bands for the 200 Ω value.
+- Renamed the fade lesson to `ESP32 LED Fade`.
+- Updated the Lessons menu and Help cards to use the simpler names.
+- Updated the Peripherals palette label to `Resistor`.
+
+### Browser test
+
+Confirm the palette shows `Resistor`, the component label shows `Resistor`, and the Lessons menu shows `ESP32 LED Fade`.
+
+## Batch 09 — Safe LED Fade Starter Lesson
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added the `Safe LED Fade with Resistor` starter lesson.
+- Added it to the Lessons menu.
+- Automatically places an ESP32, resistor, and red LED.
+- Automatically wires `D2 → resistor → LED +` and `LED − → GND`.
+- Includes a simple PWM example using values `40`, `220`, and `0`.
+
+### Browser test
+
+Open **Lessons → ESP32 LED Fade (Arduino)**, press **Run**, and confirm the LED changes brightness without overheating or burning out.
+
+## Batch 10 — Safe Blink Lesson
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Updated the original Blink lesson to `ESP32 Safe LED Blink`.
+- Added a 200 Ω resistor to its automatic circuit.
+- Changed its wiring to `D2 → resistor → LED +` and `LED − → GND`.
+- Kept the original blink code and learning goal.
+
+### Browser test
+
+Open **Lessons → ESP32 Safe LED Blink**, press **Run**, and confirm the LED blinks without showing an overheating warning.
+
+## Batch 08 — Stop Simulation Cooling Fix
+
+**Date:** 2026-11-30
+
+### Problem fixed
+
+Stopping the sketch left an overheating LED timer active, so an LED could burn after the code had already stopped.
+
+### Changes
+
+- Stopping the simulation now removes power from LEDs.
+- An overheating but undamaged LED cools down and its burnout timer resets.
+- A fully burned LED remains damaged until it is replaced or the project is reset.
+
+### Browser test
+
+1. Run an unsafe direct GPIO-to-LED circuit.
+2. Stop the sketch while the LED is still `HOT`.
+3. Run it again and confirm the timer starts over instead of burning based on the previous run.
+
+## Batch 12 — Pico MicroPython Starter Lesson
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added a `Pico LED Blink (MicroPython)` lesson to the Lessons menu.
+- The lesson switches the editor to MicroPython mode and uses `Pin(2, Pin.OUT)` with `time.sleep()`.
+- It automatically places a Pico, resistor, and LED.
+- It automatically wires `GP2 → resistor → LED +` and `LED − → GND_0`.
+
+### Browser test
+
+Open **Lessons → Pico LED Blink (MicroPython)**, press **Run**, and confirm the LED blinks safely. The editor should show Python code instead of Arduino code.
+
+## Batch 13 — Pico MicroPython LED Fade Lesson
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added a `Pico LED Fade (MicroPython)` lesson.
+- The lesson uses Pico PWM with `PWM(Pin(2))`, `freq()`, and `duty_u16()`.
+- It automatically uses the same safe `GP2 → resistor → LED +` circuit as the Pico blink lesson.
+
+### Browser test
+
+Open **Lessons → Pico LED Fade (MicroPython)**, press **Run**, and confirm the LED gradually becomes brighter and dimmer. The editor should show MicroPython code.
+
+## Batch 14 — Lesson Naming and More ESP32 Lessons
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Standardized the four original ESP32 lesson names with the `(Arduino)` format.
+- Added `ESP32 Servo Sweep (Arduino)`.
+- Added `ESP32 Buzzer Tone (Arduino)`.
+- Added `ESP32 PIR Motion Alert (Arduino)`.
+- Added automatic component placement and wiring for each new lesson.
+
+### Browser test
+
+Open each new lesson from the **Lessons** menu, press **Run**, and confirm the servo moves, the buzzer produces a tone, and the PIR lesson prints motion status in Serial. Use the PIR component control to change its motion state.
+
+## Batch 15 — More Pico MicroPython Lessons
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added `Pico DHT22 Temperature (MicroPython)` with automatic power, ground, and GP4 data wiring.
+- Added `Pico Button Input (MicroPython)` using GP15 and a pull-down input.
+- Added both lessons to the Lessons menu with automated checks.
+
+### Browser test
+
+Open each new Pico lesson, press **Run**, and use the DHT22 or button control on the canvas. Confirm the readings or button state appear in Serial.
+
+## Batch 17 — Pico OLED Hello World Lesson
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added `Pico OLED Hello World (MicroPython)`.
+- The lesson uses the simulator's SSD1306 MicroPython support.
+- It automatically wires OLED power, ground, SDA to GP4, and SCL to GP5.
+- Added the lesson to the menu and automated tests.
+
+### Browser test
+
+Open **Lessons → Pico OLED Hello World (MicroPython)**, press **Run**, and confirm the OLED displays `Hello Pico!` and `SensorsHub`.
+
+## Batch 18 — Organized Lesson Selection
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Grouped lessons under `ESP32 · Arduino` and `Raspberry Pi Pico · MicroPython` headings.
+- Kept all existing lessons available.
+- Added scrolling to the Lessons menu so the list remains usable as more lessons are added.
+- Added automated checks for both lesson groups.
+
+### Browser test
+
+Open the **Lessons** menu and confirm the ESP32 and Pico lessons appear under separate headings. Scroll the menu and confirm every lesson remains selectable.
+
+## Batch 16 — Custom Lesson Confirmation Popup
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Reused the existing Restore dialog design for lesson loading confirmation.
+- Replaced the browser `window.confirm()` dialog with a themed popup.
+- Added **Load lesson** and **Keep current** actions.
+- Kept the existing Restore dialog behavior working after the lesson popup closes.
+
+### Browser test
+
+Place any component, then choose a lesson. Confirm the custom popup appears. Choose **Keep current** to cancel, then choose the lesson again and choose **Load lesson**.
+
+## Batch 19 — Board Lesson Selector
+
+**Date:** 2026-11-30
+
+### Changes
+
+- Added two board choices at the top of the Lessons menu: `ESP32` and `Pico`.
+- Only the selected board's lessons are shown.
+- Added active button styling and accessibility state with `aria-pressed`.
+- Kept the full lesson list available through the two choices.
+
+### Browser test
+
+Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and confirm only Pico lessons appear. Click **ESP32** again to switch back.

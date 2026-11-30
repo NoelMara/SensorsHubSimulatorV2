@@ -4,19 +4,102 @@
 
 var STARTER_LESSONS = {
   blink: {
-    title: 'ESP32 LED Blink',
+    title: 'ESP32 LED Blink (Arduino)',
     fileMode: 'ino',
     ino: '#define LED_PIN 2\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);\n  delay(500);\n  digitalWrite(LED_PIN, LOW);\n  delay(500);\n  Serial.println("Blink!");\n}',
     py: '',
     build: function() {
       var mcu = placeLessonComponent('esp32', 70, 36);
-      var led = placeLessonComponent('led_red', 410, 220);
-      connectLessonPins(led, '+', mcu, 'D2');
+      var resistor = placeLessonComponent('resistor', 320, 190);
+      var led = placeLessonComponent('led_red', 470, 190);
+      connectLessonPins(resistor, 'A', mcu, 'D2');
+      connectLessonPins(led, '+', resistor, 'B');
       connectLessonPins(led, '-', mcu, 'GND');
     }
   },
+  led_resistor: {
+    title: 'ESP32 LED Fade (Arduino)',
+    fileMode: 'ino',
+    ino: 'const int LED_PIN = 2;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(LED_PIN, 40);\n  delay(1000);\n  analogWrite(LED_PIN, 220);\n  delay(1000);\n  analogWrite(LED_PIN, 0);\n  delay(1000);\n}',
+    py: '',
+    build: function() {
+      var mcu = placeLessonComponent('esp32', 70, 36);
+      var resistor = placeLessonComponent('resistor', 320, 190);
+      var led = placeLessonComponent('led_red', 470, 190);
+      connectLessonPins(resistor, 'A', mcu, 'D2');
+      connectLessonPins(led, '+', resistor, 'B');
+      connectLessonPins(led, '-', mcu, 'GND');
+    }
+  },
+  pico_blink: {
+    title: 'Pico LED Blink (MicroPython)',
+    fileMode: 'py',
+    ino: '',
+    py: 'from machine import Pin\nimport time\n\nled = Pin(2, Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)',
+    build: function() {
+      var mcu = placeLessonComponent('pico', 70, 36);
+      var resistor = placeLessonComponent('resistor', 320, 190);
+      var led = placeLessonComponent('led_red', 470, 190);
+      connectLessonPins(resistor, 'A', mcu, 'GP2');
+      connectLessonPins(led, '+', resistor, 'B');
+      connectLessonPins(led, '-', mcu, 'GND_0');
+    }
+  },
+  pico_fade: {
+    title: 'Pico LED Fade (MicroPython)',
+    fileMode: 'py',
+    ino: '',
+    py: 'from machine import Pin, PWM\nimport time\n\npwm = PWM(Pin(2))\npwm.freq(1000)\n\nwhile True:\n    for duty in range(0, 65536, 2048):\n        pwm.duty_u16(duty)\n        time.sleep(0.02)\n    for duty in range(65535, -1, -2048):\n        pwm.duty_u16(duty)\n        time.sleep(0.02)',
+    build: function() {
+      var mcu = placeLessonComponent('pico', 70, 36);
+      var resistor = placeLessonComponent('resistor', 320, 190);
+      var led = placeLessonComponent('led_red', 470, 190);
+      connectLessonPins(resistor, 'A', mcu, 'GP2');
+      connectLessonPins(led, '+', resistor, 'B');
+      connectLessonPins(led, '-', mcu, 'GND_0');
+    }
+  },
+  pico_dht: {
+    title: 'Pico DHT22 Temperature (MicroPython)',
+    fileMode: 'py',
+    ino: '',
+    py: 'from machine import Pin\nimport dht\nimport time\n\nsensor = dht.DHT22(Pin(4))\n\nwhile True:\n    sensor.measure()\n    print("Temperature:", sensor.temperature(), "C")\n    print("Humidity:", sensor.humidity(), "%")\n    time.sleep(2)',
+    build: function() {
+      var mcu = placeLessonComponent('pico', 70, 36);
+      var sensor = placeLessonComponent('dht', 360, 170);
+      connectLessonPins(sensor, 'VCC', mcu, '3V3');
+      connectLessonPins(sensor, 'GND', mcu, 'GND_0');
+      connectLessonPins(sensor, 'Data', mcu, 'GP4');
+    }
+  },
+  pico_button: {
+    title: 'Pico Button Input (MicroPython)',
+    fileMode: 'py',
+    ino: '',
+    py: 'from machine import Pin\nimport time\n\nbutton = Pin(15, Pin.IN, Pin.PULL_DOWN)\n\nwhile True:\n    if button.value():\n        print("Button pressed")\n    else:\n        print("Button released")\n    time.sleep(0.2)',
+    build: function() {
+      var mcu = placeLessonComponent('pico', 70, 36);
+      var button = placeLessonComponent('button', 360, 190);
+      connectLessonPins(button, 'P1', mcu, 'GP15');
+      connectLessonPins(button, 'P2', mcu, 'GND_0');
+    }
+  },
+  pico_oled: {
+    title: 'Pico OLED Hello World (MicroPython)',
+    fileMode: 'py',
+    ino: '',
+    py: 'from machine import Pin, I2C\nimport ssd1306\nimport time\n\ni2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=400000)\noled = ssd1306.SSD1306_I2C(128, 64, i2c)\noled.fill(0)\noled.text("Hello Pico!", 0, 0)\noled.text("SensorsHub", 0, 16)\noled.show()\n\nwhile True:\n    time.sleep(1)',
+    build: function() {
+      var mcu = placeLessonComponent('pico', 70, 36);
+      var oled = placeLessonComponent('ssd1306', 360, 190);
+      connectLessonPins(oled, 'VCC', mcu, '3V3');
+      connectLessonPins(oled, 'GND', mcu, 'GND_0');
+      connectLessonPins(oled, 'SDA', mcu, 'GP4');
+      connectLessonPins(oled, 'SCL', mcu, 'GP5');
+    }
+  },
   dht: {
-    title: 'ESP32 DHT22 Serial',
+    title: 'ESP32 DHT22 Read (Arduino)',
     fileMode: 'ino',
     ino: '#include <DHT.h>\n#define DHTPIN 4\n#define DHTTYPE DHT22\n\nDHT dht(DHTPIN, DHTTYPE);\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n}\n\nvoid loop() {\n  float t = dht.readTemperature();\n  float h = dht.readHumidity();\n  Serial.print("Temp: ");\n  Serial.println(t);\n  Serial.print("Hum: ");\n  Serial.println(h);\n  delay(1000);\n}',
     py: '',
@@ -29,7 +112,7 @@ var STARTER_LESSONS = {
     }
   },
   ultrasonic: {
-    title: 'ESP32 HC-SR04 Distance',
+    title: 'ESP32 HC-SR04 Distance (Arduino)',
     fileMode: 'ino',
     ino: '#define TRIG_PIN 5\n#define ECHO_PIN 18\n\nvoid setup() {\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  digitalWrite(TRIG_PIN, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  long duration = pulseIn(ECHO_PIN, HIGH);\n  float distance = duration * 0.0343 / 2;\n  Serial.print("Distance: ");\n  Serial.println(distance);\n  delay(300);\n}',
     py: '',
@@ -40,6 +123,44 @@ var STARTER_LESSONS = {
       connectLessonPins(sensor, 'GND', mcu, 'GND');
       connectLessonPins(sensor, 'Trig', mcu, 'D5');
       connectLessonPins(sensor, 'Echo', mcu, 'D18');
+    }
+  },
+  servo: {
+    title: 'ESP32 Servo Sweep (Arduino)',
+    fileMode: 'ino',
+    ino: '#include <Servo.h>\n\nServo servo;\nconst int SERVO_PIN = 13;\n\nvoid setup() {\n  servo.attach(SERVO_PIN);\n}\n\nvoid loop() {\n  for (int angle = 0; angle <= 180; angle += 10) {\n    servo.write(angle);\n    delay(50);\n  }\n  for (int angle = 180; angle >= 0; angle -= 10) {\n    servo.write(angle);\n    delay(50);\n  }\n}',
+    py: '',
+    build: function() {
+      var mcu = placeLessonComponent('esp32', 70, 36);
+      var servo = placeLessonComponent('servo', 360, 170);
+      connectLessonPins(servo, 'PWM', mcu, 'D13');
+      connectLessonPins(servo, 'VCC', mcu, 'VIN');
+      connectLessonPins(servo, 'GND', mcu, 'GND');
+    }
+  },
+  buzzer: {
+    title: 'ESP32 Buzzer Tone (Arduino)',
+    fileMode: 'ino',
+    ino: 'const int BUZZER_PIN = 25;\n\nvoid setup() {\n  pinMode(BUZZER_PIN, OUTPUT);\n}\n\nvoid loop() {\n  tone(BUZZER_PIN, 440);\n  delay(500);\n  noTone(BUZZER_PIN);\n  delay(500);\n}',
+    py: '',
+    build: function() {
+      var mcu = placeLessonComponent('esp32', 70, 36);
+      var buzzer = placeLessonComponent('buzzer', 360, 190);
+      connectLessonPins(buzzer, '+', mcu, 'D25');
+      connectLessonPins(buzzer, '-', mcu, 'GND');
+    }
+  },
+  pir: {
+    title: 'ESP32 PIR Motion Alert (Arduino)',
+    fileMode: 'ino',
+    ino: 'const int PIR_PIN = 27;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR_PIN, INPUT);\n}\n\nvoid loop() {\n  if (digitalRead(PIR_PIN) == HIGH) {\n    Serial.println("Motion detected");\n  } else {\n    Serial.println("No motion");\n  }\n  delay(500);\n}',
+    py: '',
+    build: function() {
+      var mcu = placeLessonComponent('esp32', 70, 36);
+      var pir = placeLessonComponent('pir', 360, 170);
+      connectLessonPins(pir, 'OUT', mcu, 'D27');
+      connectLessonPins(pir, 'VCC', mcu, '3V3');
+      connectLessonPins(pir, 'GND', mcu, 'GND');
     }
   }
 };
@@ -59,6 +180,12 @@ function placeLessonComponent(type, x, y) {
   else if (type === 'led_red') comp = createLED(x, y, '#ff3344', 'Red');
   else if (type === 'dht') comp = createDHT22(x, y);
   else if (type === 'ultrasonic') comp = createUltrasonic(x, y);
+  else if (type === 'resistor') comp = createResistor(x, y);
+  else if (type === 'servo') comp = createServo(x, y);
+  else if (type === 'buzzer') comp = createBuzzer(x, y);
+  else if (type === 'pir') comp = createPIR(x, y);
+  else if (type === 'button') comp = createButton(x, y);
+  else if (type === 'ssd1306') comp = createSSD1306(x, y);
   if (!comp) return null;
   components.push(comp);
   return comp;
@@ -110,6 +237,22 @@ function loadStarterLesson(id) {
   if (typeof running !== 'undefined' && running && typeof stopCode === 'function') {
     stopCode();
   }
+
+  if (components.length > 0 || wires.length > 0) {
+    if (typeof requestLessonLoad === 'function') {
+      requestLessonLoad(id, lesson.title);
+      return false;
+    }
+  }
+
+  return loadStarterLessonNow(id);
+}
+
+function loadStarterLessonNow(id) {
+  var lesson = STARTER_LESSONS[id];
+  if (!lesson) return false;
+
+  if (typeof running !== 'undefined' && running && typeof stopCode === 'function') stopCode();
 
   if (typeof saveState === 'function') saveState();
   components = [];

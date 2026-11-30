@@ -93,9 +93,28 @@
   <button class="menu-item" onclick="closeMenus(); document.getElementById('project-file-input').click()">📂 Load project</button>
 </div>
 <div class="menu-pop" id="menu-lessons">
-  <button class="menu-item" onclick="closeMenus(); loadStarterLesson('blink')">💡 ESP32 LED Blink</button>
-  <button class="menu-item" onclick="closeMenus(); loadStarterLesson('dht')">🌡️ ESP32 DHT22 Serial</button>
-  <button class="menu-item" onclick="closeMenus(); loadStarterLesson('ultrasonic')">📡 ESP32 HC-SR04 Distance</button>
+  <div class="lesson-board-switch" role="group" aria-label="Choose lesson board">
+    <button class="lesson-board-tab active" data-lesson-board="esp32" aria-pressed="true" onclick="showLessonBoard('esp32')">ESP32</button>
+    <button class="lesson-board-tab" data-lesson-board="pico" aria-pressed="false" onclick="showLessonBoard('pico')">Pico</button>
+  </div>
+  <div class="lesson-board-group active" data-lesson-group="esp32">
+    <div class="lesson-group-title">ESP32 · Arduino</div>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('blink')">💡 ESP32 LED Blink (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('led_resistor')">💡 ESP32 LED Fade (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('dht')">🌡️ ESP32 DHT22 Read (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('ultrasonic')">📡 ESP32 HC-SR04 Distance (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('servo')">↔️ ESP32 Servo Sweep (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('buzzer')">🔔 ESP32 Buzzer Tone (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pir')">🚶 ESP32 PIR Motion Alert (Arduino)</button>
+  </div>
+  <div class="lesson-board-group" data-lesson-group="pico" hidden>
+    <div class="lesson-group-title">Raspberry Pi Pico · MicroPython</div>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_blink')">💡 Pico LED Blink (MicroPython)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_fade')">💡 Pico LED Fade (MicroPython)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_dht')">🌡️ Pico DHT22 Temperature (MicroPython)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_button')">🔘 Pico Button Input (MicroPython)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_oled')">🖥️ Pico OLED Hello World (MicroPython)</button>
+  </div>
 </div>
 <div class="menu-pop" id="menu-more">
   <button class="menu-item" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true">⟂ Hide wire controls</button>
@@ -109,10 +128,10 @@
 <div id="recovery-overlay" class="recovery-overlay" hidden>
   <div class="recovery-dialog" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
       <div id="recovery-title" class="recovery-title">Recover previous project?</div>
-      <div class="recovery-text">An autosaved project was found on this device.</div>
+      <div id="recovery-text" class="recovery-text">An autosaved project was found on this device.</div>
       <div class="recovery-actions">
-        <button class="btn green" onclick="chooseRecovery('restore')">Restore</button>
-        <button class="btn red" onclick="chooseRecovery('fresh')">Start fresh</button>
+        <button id="recovery-primary" class="btn green" onclick="chooseRecovery('restore')">Restore</button>
+        <button id="recovery-secondary" class="btn red" onclick="chooseRecovery('fresh')">Start fresh</button>
     </div>
   </div>
 </div>
@@ -256,6 +275,7 @@
             <div class="comp-item" data-cat="peripherals" onclick="addComponent('servo')"   style="display:none"><span class="comp-icon">⚙️</span><span class="comp-name">SG90</span></div>
             <div class="comp-item" data-cat="peripherals" onclick="addComponent('buzzer')"  style="display:none"><span class="comp-icon">🔔</span><span class="comp-name">Buzzer</span></div>
             <div class="comp-item" data-cat="peripherals" onclick="addComponent('ssd1306')" style="display:none"><span class="comp-icon">📟</span><span class="comp-name">SSD1306</span></div>
+            <div class="comp-item" data-cat="peripherals" onclick="addComponent('resistor')" style="display:none"><span class="comp-icon">〰️</span><span class="comp-name">Resistor</span></div>
           </div>
         </div>
           <div id="component-search-empty" style="display:none;padding:10px 18px;color:var(--text-dim);font-size:10px;text-align:center">No components found</div>
@@ -451,6 +471,55 @@ function chooseRecovery(choice) {
     if (typeof draw === 'function') draw();
     _recoveryApplying = false;
     updateStatus('Previous project restored');
+}
+
+function requestLessonLoad(lessonId, lessonTitle) {
+  window._pendingLessonLoad = lessonId;
+  var title = document.getElementById('recovery-title');
+  var text = document.getElementById('recovery-text');
+  var primary = document.getElementById('recovery-primary');
+  var secondary = document.getElementById('recovery-secondary');
+  if (title) title.textContent = 'Load lesson?';
+  if (text) text.textContent = 'This will replace your current project with "' + lessonTitle + '".';
+  if (primary) { primary.textContent = 'Load lesson'; primary.onclick = function() { chooseLessonLoad('load'); }; }
+  if (secondary) { secondary.textContent = 'Keep current'; secondary.onclick = function() { chooseLessonLoad('cancel'); }; }
+  var overlay = document.getElementById('recovery-overlay');
+  if (overlay) overlay.hidden = false;
+}
+
+function chooseLessonLoad(choice) {
+  var lessonId = window._pendingLessonLoad;
+  window._pendingLessonLoad = null;
+  var overlay = document.getElementById('recovery-overlay');
+  if (overlay) overlay.hidden = true;
+  resetRecoveryDialog();
+  if (choice === 'load' && lessonId && typeof loadStarterLessonNow === 'function') {
+    loadStarterLessonNow(lessonId);
+  } else {
+    updateStatus('Lesson load cancelled');
+  }
+}
+
+function resetRecoveryDialog() {
+  var title = document.getElementById('recovery-title');
+  var text = document.getElementById('recovery-text');
+  var primary = document.getElementById('recovery-primary');
+  var secondary = document.getElementById('recovery-secondary');
+  if (title) title.textContent = 'Recover previous project?';
+  if (text) text.textContent = 'An autosaved project was found on this device.';
+  if (primary) { primary.textContent = 'Restore'; primary.onclick = function() { chooseRecovery('restore'); }; }
+  if (secondary) { secondary.textContent = 'Start fresh'; secondary.onclick = function() { chooseRecovery('fresh'); }; }
+}
+
+function showLessonBoard(board) {
+  document.querySelectorAll('[data-lesson-group]').forEach(function(group) {
+    group.hidden = group.getAttribute('data-lesson-group') !== board;
+  });
+  document.querySelectorAll('[data-lesson-board]').forEach(function(tab) {
+    var active = tab.getAttribute('data-lesson-board') === board;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
 }
 
 window.scheduleRecoverySave = scheduleRecoverySave;

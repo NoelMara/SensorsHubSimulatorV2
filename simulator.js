@@ -32,6 +32,7 @@ let lastExceptionMessage = '';
 let activeSwitchFrame = null;
 let reportedUnsupportedStatements = {};
 let programStartTime = 0;
+const RUNTIME_LOOP_BUDGET_MS = 50;
 
 function mpExceptionType() { return lastExceptionType; }
 function mpExceptionMessage() { return lastExceptionMessage; }
@@ -149,13 +150,35 @@ function getComponentById(id) {
   return null;
 }
 
-function componentConnectedToMcuPin(comp, componentPinName, mcuPinNameValue) {
+function componentPinDirectlyConnectedToMcuPin(comp, componentPinName, mcuPinNameValue) {
   const compPinId = comp.id + '_' + componentPinName;
   return wires.some(function(w) {
     return (
       (w.pin1Id === compPinId && pinIdEndsWith(w.pin2Id, mcuPinNameValue)) ||
       (w.pin2Id === compPinId && pinIdEndsWith(w.pin1Id, mcuPinNameValue))
     );
+  });
+}
+
+function componentConnectedToMcuPin(comp, componentPinName, mcuPinNameValue) {
+  if (componentPinDirectlyConnectedToMcuPin(comp, componentPinName, mcuPinNameValue)) return true;
+  if (comp.type !== 'led' || componentPinName !== '+') return false;
+
+  // Allow the educational series path: MCU pin -> resistor -> LED +.
+  var ledPinId = comp.id + '_+';
+  var resistorTypes = components.filter(function(item) { return item.type === 'resistor'; });
+  return resistorTypes.some(function(resistor) {
+    var resistorPins = ['A', 'B'];
+    return resistorPins.some(function(resistorPin) {
+      var resistorPinId = resistor.id + '_' + resistorPin;
+      var connectedToLed = wires.some(function(w) {
+        return (w.pin1Id === ledPinId && w.pin2Id === resistorPinId) ||
+          (w.pin2Id === ledPinId && w.pin1Id === resistorPinId);
+      });
+      if (!connectedToLed) return false;
+      var otherPin = resistorPin === 'A' ? 'B' : 'A';
+      return componentPinDirectlyConnectedToMcuPin(resistor, otherPin, mcuPinNameValue);
+    });
   });
 }
 
@@ -756,6 +779,42 @@ function updateLEDsOnPin(pinName, state) {
 
     if (!matched) continue;
 
+    var directMatch = candidates.some(function(pn) {
+      return componentPinDirectlyConnectedToMcuPin(comp, '+', pn);
+    });
+    var resistorPath = !directMatch && candidates.some(function(pn) {
+      return componentConnectedToMcuPin(comp, '+', pn);
+    });
+
+    if (directMatch && !resistorPath) {
+      if (state && !comp.state.damaged) {
+        if (!comp.state.unsafeSince) comp.state.unsafeSince = Date.now();
+        var unsafeElapsed = Date.now() - comp.state.unsafeSince;
+        var burnoutMs = 8000;
+        var remainingBrightness = Math.max(0, 1 - unsafeElapsed / burnoutMs);
+
+        comp.state.on = remainingBrightness > 0;
+        comp.state.brightness = remainingBrightness;
+        comp.state.fault = 'LED is overheating — add a resistor';
+
+        if (!comp.state._unsafeWarned && typeof showConnAlert === 'function') {
+          showConnAlert('Warning: LED is connected directly to GPIO and may burn out. Add a 200 Ω resistor.');
+          comp.state._unsafeWarned = true;
+        }
+
+        if (unsafeElapsed >= burnoutMs) {
+          comp.state.damaged = true;
+          comp.state.on = false;
+          comp.state.brightness = 0;
+          comp.state.fault = 'LED burned out — replace it and add a resistor';
+        }
+      } else if (!state && !comp.state.damaged) {
+        comp.state.on = false;
+        comp.state.brightness = 0;
+      }
+      continue;
+    }
+
     if (!isComponentWired(comp)) {
       const missing = getMissingPins(comp);
       if (typeof showConnAlert === 'function') {
@@ -765,6 +824,12 @@ function updateLEDsOnPin(pinName, state) {
     }
 
     comp.state.on = !!state;
+    comp.state.fault = '';
+    comp.state.unsafeSince = 0;
+    comp.state._unsafeWarned = false;
+    comp.state.brightness = typeof state === 'number'
+      ? clampValue(state, 0, 1)
+      : (state ? 1 : 0);
     updated = true;
   }
 
@@ -1103,7 +1168,7 @@ function writePWMValue(pin, dutyValue, dutyMax, frequency) {
   var buzzerUpdated = false;
 
   pinValues[pinName] = duty > 0;
-  updateLEDsOnPin(pinName, duty > 0);
+  updateLEDsOnPin(pinName, dutyMax > 0 ? duty / dutyMax : 0);
 
   for (var i = 0; i < components.length; i++) {
     var comp = components[i];
@@ -1542,6 +1607,9 @@ function evalCondition(cond) {
     }
   } catch (e) {}
 
+  var warning = 'Warning: could not evaluate condition "' + String(cond) + '"';
+  if (typeof serialWrite === 'function') serialWrite(warning, true);
+  if (typeof updateStatus === 'function') updateStatus('Condition could not be evaluated');
   return false;
 }
 
@@ -1970,7 +2038,9 @@ function handleTryBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) 
     if (!hasCatch || !isCatchableSimulatorError(err)) throw err;
     lastExceptionType = err.name || 'Exception';
     lastExceptionMessage = err.message || '';
-    executeStructuredLines(catchLines, phase, path, catchBlock.bodyIndices);
+    if (hasCatch && catchBlock) {
+      executeStructuredLines(catchLines, phase, path, catchBlock.bodyIndices);
+    }
   } finally {
     simulatorTryCatchDepth--;
   }
@@ -2058,7 +2128,7 @@ function handleWhileBlock(startIdx, sourceLines, phase, blockPath, sourceIndices
 
   var path = (blockPath || '') + '/while' + startIdx;   
   var block = collectStructuredBlockBody(sourceLines, startIdx, sourceIndices, phase);
-  var maxIterations = 1000;
+  var loopStartTime = Date.now();
   var frameKey = phase + ':' + path;   
   var frame = runtimeWhileFrames[frameKey] || { bodyIdx: 0, iterationCount: 0 };
 
@@ -2078,9 +2148,9 @@ function handleWhileBlock(startIdx, sourceLines, phase, blockPath, sourceIndices
 
     if (result && result.returned) break;
 
-    if (frame.iterationCount >= maxIterations) {
+    if (Date.now() - loopStartTime >= RUNTIME_LOOP_BUDGET_MS) {
       delete runtimeWhileFrames[frameKey];
-      throw makeSimulatorRuntimeError('while loop exceeded ' + maxIterations + ' iterations');
+      throw makeSimulatorRuntimeError('while loop exceeded the ' + RUNTIME_LOOP_BUDGET_MS + 'ms safety budget');
     }
   }
 
@@ -2093,7 +2163,7 @@ function handleForBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) 
   if (!info) return 0;
   var path = (blockPath || '') + '/for' + startIdx;
   var block = collectStructuredBlockBody(sourceLines, startIdx, sourceIndices, phase);
-  var maxIterations = 1000;
+  var loopStartTime = Date.now();
   var iterationCount = 0;
 
   for (var value = info.start; isForConditionTrue(value, info.op, info.end); value += info.step) {
@@ -2107,8 +2177,8 @@ function handleForBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) 
       break;
     }
 
-    if (iterationCount >= maxIterations) {
-      throw makeSimulatorRuntimeError('for loop exceeded ' + maxIterations + ' iterations');
+    if (Date.now() - loopStartTime >= RUNTIME_LOOP_BUDGET_MS) {
+      throw makeSimulatorRuntimeError('for loop exceeded the ' + RUNTIME_LOOP_BUDGET_MS + 'ms safety budget');
     }
   }
 
@@ -2136,17 +2206,11 @@ function unrollSimpleForBlocks(sourceLines, sourceLineIndices) {
     var unrolledBody = unrollSimpleForBlocks(block.bodyLines, bodySubSource);
     var body = unrolledBody.lines || unrolledBody;
     var bodySrc = unrolledBody.sourceLines || [];
-    var maxIterations = 1000;
-    var iterationCount = 0;
-
     for (var value = info.start; isForConditionTrue(value, info.op, info.end); value += info.step) {
       outLines.push(info.varName + ' = ' + value + ';');
       if (sourceLineIndices) outSourceLines.push(srcLine);
       outLines.push.apply(outLines, body);
       if (sourceLineIndices) outSourceLines.push.apply(outSourceLines, bodySrc);
-      iterationCount++;
-
-      if (iterationCount >= maxIterations) break;
     }
 
     i = block.nextIdx;
@@ -4059,7 +4123,17 @@ function stopCode() {
   if (typeof onSimulatorStop === 'function') onSimulatorStop();
 
   components.forEach(function(comp) {
-    if (comp.type === 'led') comp.state.on = false;
+    if (comp.type === 'led') {
+      comp.state.on = false;
+      comp.state.brightness = 0;
+      // Stopping removes power, so an overheating but undamaged LED cools down.
+      // A burned LED stays damaged until the student replaces or resets it.
+      if (!comp.state.damaged) {
+        comp.state.unsafeSince = 0;
+        comp.state.fault = '';
+        comp.state._unsafeWarned = false;
+      }
+    }
     if (comp.type === 'buzzer') comp.state.playing = false;
     if (comp.type === 'servo') comp.state.angle = 90;
     if (comp.type === 'ssd1306') {

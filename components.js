@@ -324,6 +324,7 @@ if (type === 'esp32' || type === 'pico') {
   else if (type === 'servo')      comp = createServo(cx, cy);
   else if (type === 'buzzer')     comp = createBuzzer(cx, cy);
   else if (type === 'ssd1306')    comp = createSSD1306(cx, cy);
+  else if (type === 'resistor')   comp = createResistor(cx, cy);
 
   if (!comp) {
     updateStatus('Unknown component: ' + type);
@@ -896,6 +897,23 @@ function createSSD1306(x, y) {
   c.pins.push({ name: 'SCL', x: x + 15, y: y - 75, side: 'top', type: 'i2c', color: '#ffcc44' });
   c.pins.push({ name: 'SDA', x: x + 45, y: y - 75, side: 'top', type: 'i2c', color: '#3ddc84' });
 
+  return c;
+}
+
+function createResistor(x, y) {
+  var c = {
+    id: mkId(),
+    type: 'resistor',
+    x: x,
+    y: y,
+    width: 64,
+    height: 24,
+    pins: [],
+    state: { resistance: 200, label: 'Resistor' }
+  };
+
+  c.pins.push({ name: 'A', x: x - 32, y: y, side: 'left', type: 'passive', color: '#c0c7d6' });
+  c.pins.push({ name: 'B', x: x + 32, y: y, side: 'right', type: 'passive', color: '#c0c7d6' });
   return c;
 }
 

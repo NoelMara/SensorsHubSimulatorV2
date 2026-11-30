@@ -250,6 +250,10 @@ window.HELP_MODAL_HTML = `
             <div class="help-comp-top"><span class="help-comp-icon">&#128993;</span><strong>Yellow LED</strong></div>
             <span>Works like the other LEDs. Connect <code>+</code> to a GPIO pin and <code>-</code> to <code>GND</code>. Good for warnings, waiting states, or simple traffic-light projects.</span>
           </div>
+          <div class="help-comp-card">
+            <div class="help-comp-top"><span class="help-comp-icon">&#9881;</span><strong>LED safety</strong></div>
+            <span>Use <code>GPIO &#8594; resistor &#8594; LED +</code>, then connect LED <code>-</code> to <code>GND</code>. Without a resistor, the simulated LED can overheat and burn out.</span>
+          </div>
         </div>
 
         <div class="help-comp-section-title">Sensors</div>
@@ -313,6 +317,10 @@ window.HELP_MODAL_HTML = `
           <div class="help-comp-card">
             <div class="help-comp-top"><span class="help-comp-icon">&#128223;</span><strong>SSD1306</strong></div>
             <span>Shows text or simple graphics. Connect <code>VCC</code>, <code>GND</code>, <code>SCL</code>, and <code>SDA</code>. In Arduino mode, use <code>Wire</code> and <code>Adafruit_SSD1306</code>; in MicroPython, use <code>ssd1306.SSD1306_I2C</code>. On ESP32, the common wiring is <code>SCL</code> to <code>D22</code> and <code>SDA</code> to <code>D21</code>. The screen updates while your sketch runs.</span>
+          </div>
+          <div class="help-comp-card">
+            <div class="help-comp-top"><span class="help-comp-icon">&#12336;</span><strong>Resistor</strong></div>
+            <span>A small safety component for LEDs. Connect one end to the GPIO and the other end to LED <code>+</code>. Either resistor direction works.</span>
           </div>
         </div>
 
