@@ -546,3 +546,23 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 3. Select a tab near either edge and confirm it scrolls into view.
 4. Swipe the Help content left or right and confirm the previous or next tab opens.
 5. Confirm the `‹ Swipe tabs to explore ›` cue does not cover the tab buttons.
+
+## Enhancement 06 — Component State Row Focus
+
+**Date:** 2026-12-01
+
+### Changes
+
+- Made each Component State dashboard row focusable and clickable.
+- Clicking or tapping a row highlights the matching component on the canvas with a temporary blue outline.
+- Added a short focus status message and automatic highlight timeout.
+- Made repeated fast clicks replace the previous focus reliably.
+- Added keyboard activation with Enter or Space for accessibility.
+
+### Browser test
+
+1. Open **More → Show component state** if the dashboard is hidden.
+2. Add multiple components to the canvas.
+3. Click or tap different dashboard rows and confirm the matching component is highlighted.
+4. Click another row before the previous highlight disappears and confirm the new component becomes highlighted.
+5. Focus a row with the keyboard and press Enter or Space.

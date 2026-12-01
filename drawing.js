@@ -669,6 +669,17 @@ function drawAllComponents() {
     if (!mcuTypes.includes(c.type) && typeof isComponentWired === 'function' && !isComponentWired(c)) {
       drawNotWiredWarning(c);
     }
+
+    if (typeof dashboardFocusedComponentId !== 'undefined' && dashboardFocusedComponentId === c.id) {
+      var focusBounds = getComponentBounds(c);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(94,184,255,0.95)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 4]);
+      ctx.strokeRect(focusBounds.left - 10, focusBounds.top - 10, focusBounds.width + 20, focusBounds.height + 20);
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
   });
 }
 

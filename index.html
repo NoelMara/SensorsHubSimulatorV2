@@ -1086,7 +1086,7 @@ window.addEventListener('resize', function() {
       var missingPins = typeof getMissingPins === 'function' ? getMissingPins(c) : [];
       var wiringReady = missingPins.length === 0;
       var wiringText = wiringReady ? 'Ready' : 'Needs wiring: ' + missingPins.join(', ');
-      return '<div class="dashboard-row"><span class="dashboard-name">' +
+      return '<div class="dashboard-row" role="button" tabindex="0" onpointerup="focusComponentFromDashboard(\'' + c.id + '\')" onkeydown="if(event.key===\'Enter\' || event.key===\' \'){event.preventDefault();focusComponentFromDashboard(\'' + c.id + '\')}" title="Focus component on canvas"><span class="dashboard-name">' +
         (labels[c.type] || c.type) + ' ' + (i + 1) + '</span><span class="dashboard-reading"><span class="dashboard-value ' +
         result[1] + '">' + result[0] + '</span><span class="dashboard-wiring ' +
         (wiringReady ? 'ready' : 'needs-wiring') + '">' + wiringText + '</span></span></div>';
@@ -1106,6 +1106,25 @@ window.addEventListener('resize', function() {
     }
   }, 0);
 })();
+
+var dashboardFocusedComponentId = null;
+var dashboardFocusTimer = null;
+
+function focusComponentFromDashboard(componentId) {
+  var component = typeof getComponentById === 'function' ? getComponentById(componentId) : null;
+  if (!component) return;
+  dashboardFocusedComponentId = componentId;
+  if (dashboardFocusTimer) clearTimeout(dashboardFocusTimer);
+  updateStatus('Focused: ' + (component.type || 'component'));
+  if (typeof draw === 'function') draw();
+  dashboardFocusTimer = setTimeout(function() {
+    if (dashboardFocusedComponentId === componentId) {
+      dashboardFocusedComponentId = null;
+      if (typeof draw === 'function') draw();
+    }
+    dashboardFocusTimer = null;
+  }, 1600);
+}
 
 function toggleComponentDashboard() {
   var panel = document.getElementById('component-dashboard');

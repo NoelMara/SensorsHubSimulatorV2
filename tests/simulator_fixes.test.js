@@ -104,6 +104,9 @@ assert.match(htmlSource, /function valueText\(c\)/, 'component state dashboard f
 assert.match(htmlSource, /setInterval\(render, 250\)/, 'component state dashboard refresh is missing');
 assert.match(htmlSource, /getMissingPins\(c\)/, 'component dashboard wiring status is missing');
 assert.match(htmlSource, /Needs wiring:/, 'component dashboard missing-pin label is missing');
+assert.match(htmlSource, /focusComponentFromDashboard/, 'component dashboard focus action is missing');
+assert.match(styleSource, /dashboard-row:hover/, 'component dashboard row interaction styling is missing');
+assert.match(drawingSource, /dashboardFocusedComponentId/, 'component dashboard canvas highlight is missing');
 assert.match(styleSource, /\.dashboard-wiring\.ready/, 'ready wiring status styling is missing');
 assert.match(htmlSource, /function toggleComponentDashboard\(\)/, 'component state dashboard toggle is missing');
 assert.match(htmlSource, /id="btn-component-dashboard"/, 'component state dashboard menu control is missing');
