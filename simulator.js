@@ -678,6 +678,14 @@ function parseContent(content) {
     return isNaN(n) ? v.replace(/"/g, '') : String(n);
   });
 
+  // Python print arguments may be grouped to keep arithmetic together, for
+  // example `(sample + 1)`. Evaluate the complete wrapped expression before
+  // treating it as literal text.
+  if (content.startsWith('(') && content.endsWith(')')) {
+    var wrappedMath = evaluateMath(content.slice(1, -1));
+    if (wrappedMath !== null) return String(wrappedMath);
+  }
+
   if (
     /^"(?:[^"\\]|\\.)*"$/.test(content) ||
     /^'(?:[^'\\]|\\.)*'$/.test(content)
@@ -693,7 +701,7 @@ function parseContent(content) {
     return String(parseFloat(content));
   }
 
-  return content.split('+').map(function(p) {
+  return splitTopLevelPlus(content).map(function(p) {
     p = p.trim();
 
     if (
@@ -706,8 +714,47 @@ function parseContent(content) {
     if (variables[p] !== undefined) return String(variables[p]);
     if (!isNaN(parseFloat(p))) return String(parseFloat(p));
 
+    var partMath = evaluateMath(p);
+    if (partMath !== null) return String(partMath);
+
     return p;
   }).join('');
+}
+
+// Split string-concatenation expressions without breaking arithmetic inside
+// parentheses, such as the MicroPython print expression `sample + 1`.
+function splitTopLevelPlus(source) {
+  var parts = [];
+  var current = '';
+  var depth = 0;
+  var quote = null;
+  var escaped = false;
+
+  for (var i = 0; i < source.length; i++) {
+    var ch = source[i];
+    if (quote) {
+      current += ch;
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') depth++;
+    if (ch === ')' || ch === ']' || ch === '}') depth--;
+    if (ch === '+' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  parts.push(current.trim());
+  return parts;
 }
 
 function resolveArrayReferencesInLine(line) {
@@ -2900,7 +2947,15 @@ function compilePythonPrint(argsText, state) {
   if (args.length === 0) return 'Serial.println("")';
 
   return 'Serial.println(' + args.map(function(arg) {
-    return translatePythonExpression(arg, state);
+    var translated = translatePythonExpression(arg, state);
+    // Keep arithmetic inside one print argument. Without these parentheses,
+    // `print("Sample", sample + 1)` becomes a string-concatenation chain and
+    // the simulator reads it as `sample` followed by `1`.
+    if (/\s[+\-*\/%]\s/.test(translated) &&
+        !/^\s*["'](?:[^"'\\]|\\.)*["']\s*$/.test(translated)) {
+      return '(' + translated + ')';
+    }
+    return translated;
   }).join(' + " " + ') + ')';
 }
 

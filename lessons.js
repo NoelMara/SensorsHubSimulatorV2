@@ -97,6 +97,19 @@ var STARTER_LESSONS = {
       connectLessonPins(button, 'P2', mcu, 'GND_0');
     }
   },
+  pico_nested_loops: {
+    title: 'Pico PIR Nested Loops Test (MicroPython)',
+    fileMode: 'py',
+    ino: '',
+    py: 'from machine import Pin\nimport time\n\npir = Pin(15, Pin.IN, Pin.PULL_DOWN)\n\nwhile True:\n    for sample in range(3):\n        print("Sample", sample + 1)\n\n        if pir.value():\n            print("Motion detected")\n        else:\n            print("No motion")\n\n        time.sleep(0.5)\n\n    print("Batch complete")\n    time.sleep(1)',
+    build: function() {
+      var mcu = placeLessonComponent('pico', 70, 36);
+      var pir = placeLessonComponent('pir', 360, 170);
+      connectLessonPins(pir, 'OUT', mcu, 'GP15');
+      connectLessonPins(pir, 'VCC', mcu, '3V3');
+      connectLessonPins(pir, 'GND', mcu, 'GND_0');
+    }
+  },
   pico_oled: {
     title: 'Pico OLED Hello World (MicroPython)',
     fileMode: 'py',
@@ -180,6 +193,19 @@ var STARTER_LESSONS = {
     title: 'ESP32 PIR For Loop Test (Arduino)',
     fileMode: 'ino',
     ino: 'const int PIR_PIN = 27;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR_PIN, INPUT);\n}\n\nvoid loop() {\n  for (int sample = 0; sample < 3; sample++) {\n    Serial.print("Sample ");\n    Serial.println(sample + 1);\n\n    if (digitalRead(PIR_PIN) == HIGH) {\n      Serial.println("Motion detected");\n    }\n    else {\n      Serial.println("No motion");\n    }\n\n    delay(500);\n  }\n\n  Serial.println("Finished 3 samples");\n  delay(2000);\n}',
+    py: '',
+    build: function() {
+      var mcu = placeLessonComponent('esp32', 70, 36);
+      var pir = placeLessonComponent('pir', 360, 170);
+      connectLessonPins(pir, 'OUT', mcu, 'D27');
+      connectLessonPins(pir, 'VCC', mcu, '3V3');
+      connectLessonPins(pir, 'GND', mcu, 'GND');
+    }
+  },
+  esp32_nested_loops: {
+    title: 'ESP32 PIR Nested Loops Test (Arduino)',
+    fileMode: 'ino',
+    ino: 'const int PIR_PIN = 27;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR_PIN, INPUT);\n}\n\nvoid loop() {\n  while (true) {\n    for (int sample = 0; sample < 3; sample++) {\n      Serial.print("Sample ");\n      Serial.println(sample + 1);\n\n      if (digitalRead(PIR_PIN) == HIGH) {\n        Serial.println("Motion detected");\n      }\n      else {\n        Serial.println("No motion");\n      }\n\n      delay(500);\n    }\n\n    Serial.println("Batch complete");\n    delay(1000);\n  }\n}',
     py: '',
     build: function() {
       var mcu = placeLessonComponent('esp32', 70, 36);

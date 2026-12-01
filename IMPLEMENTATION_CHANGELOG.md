@@ -658,6 +658,12 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Made a structured `if/else` block consume its own execution step inside a `for` body, so the selected print line remains visible before the following delay line.
 - Changed the ESP32 `for`-loop test lesson from a button input to a PIR motion sensor, including the sensor wiring and `Motion detected`/`No motion` branch output.
 - Corrected the Pico button lesson for its GND wiring by using `PULL_UP` and active-low pressed detection; the existing Pico button lesson remains the `while + if/else` test.
+- Added an ESP32 PIR nested-loop test lesson with `while(true)` containing a three-sample `for` loop and sensor `if/else` output.
+- Added the matching Pico PIR nested-loop lesson using MicroPython `while True`, a three-sample `for` loop, and sensor `if/else` output.
+- Fixed MicroPython multi-value `print()` formatting so arithmetic expressions such as `sample + 1` are evaluated as one value instead of printing `Sample 01`.
+- Grouped arithmetic arguments generated for MicroPython `print()` calls so sample counters are not split into separate concatenated values.
+- Evaluated grouped arithmetic print arguments so parenthesized values are displayed as numbers instead of literal expression text.
+- Evaluated each separated print argument after expression splitting, completing the fix for `Sample 1`/`Sample 2`/`Sample 3` output.
 
 ### Browser test
 
