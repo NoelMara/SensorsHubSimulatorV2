@@ -14,6 +14,11 @@ SensorsHub is a browser-based learning simulator for building and testing beginn
 - See wiring warnings when required power, ground, or signal connections are missing.
 - Save a project to a file and load it again later.
 - Use the built-in Help panel for wiring instructions, component behavior, examples, and troubleshooting.
+- Open the Serial menu to use the Serial Monitor or Serial Plotter.
+- Pause, resume, clear, and copy Serial Monitor output; `/clear` is also supported.
+- Plot labeled numeric values such as temperature, humidity, or joystick readings.
+- Switch the dashboard between Component State and Code Variables.
+- Select a wire to see its endpoints, change its color, reset its color, or reset its route.
 
 ## Getting started
 
@@ -23,6 +28,29 @@ SensorsHub is a browser-based learning simulator for building and testing beginn
 4. Select the Wire tool and connect the required pins, including VCC and GND where needed.
 5. Open the Code panel, choose Arduino or MicroPython, and enter a sketch.
 6. Run the simulation and interact with supported components on the canvas.
+
+## Useful controls
+
+- **File**: Save the current project or load a previously saved project.
+- **Serial**: Open the Serial Monitor or Serial Plotter.
+- **Speed**: Choose Slow, Normal, or Fast simulation speed. Normal is the default.
+- **More**: Open the code editor, dashboard tools, wiring controls, and circuit validation.
+- **Selected wire panel**: Select a wire in Wire or Move mode to change its color or reset its route.
+
+The Serial Plotter recognizes labeled numeric output, for example:
+
+```text
+Temperature: 25.5
+Humidity: 60
+```
+
+When multiple labels are available, use the plotter arrows to switch between series.
+
+## Code and execution notes
+
+Use one statement per line. Put `{`, `}`, `else`, and `catch` on their own lines. The simulator reports unsupported statements in the Serial Monitor and marks the related editor line instead of silently skipping it.
+
+Arduino supports common beginner features such as `setup()`, `loop()`, GPIO and analog functions, timing functions, `Serial`, conditions, loops, `switch/case`, `try/catch`, arrays, helper functions, math helpers, and the supported DHT, Wire, SSD1306, and Servo libraries. MicroPython supports `machine.Pin`, `time.sleep`, `print`, `dht`, and `ssd1306`.
 
 ## Project structure
 
