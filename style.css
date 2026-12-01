@@ -721,9 +721,13 @@ canvas {
 .dashboard-row { display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.045); font-size: 10px; }
 .dashboard-name { color: var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dashboard-reading { display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex:0 0 auto; }
 .dashboard-value { flex: 0 0 auto; color: var(--text-dim); font-weight:700; }
 .dashboard-value.on { color: var(--green); } .dashboard-value.warn { color: #ffcc44; }
 .dashboard-value.danger { color: #ff707b; } .dashboard-value.sensor { color: #7bdcff; }
+.dashboard-wiring { max-width: 130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8px; font-weight:600; }
+.dashboard-wiring.ready { color: var(--green); }
+.dashboard-wiring.needs-wiring { color: var(--yellow); }
 .dashboard-empty { padding: 12px; color: var(--text-dim); font-size: 10px; line-height: 1.4; }
 
 /* ── Connection alert ── */

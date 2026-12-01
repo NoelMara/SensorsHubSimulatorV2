@@ -102,11 +102,14 @@ assert.match(htmlSource, /function chooseLessonLoad\(choice\)/, 'lesson popup ha
 assert.match(htmlSource, /id="component-dashboard"/, 'component state dashboard is missing');
 assert.match(htmlSource, /function valueText\(c\)/, 'component state dashboard formatter is missing');
 assert.match(htmlSource, /setInterval\(render, 250\)/, 'component state dashboard refresh is missing');
+assert.match(htmlSource, /getMissingPins\(c\)/, 'component dashboard wiring status is missing');
+assert.match(htmlSource, /Needs wiring:/, 'component dashboard missing-pin label is missing');
+assert.match(styleSource, /\.dashboard-wiring\.ready/, 'ready wiring status styling is missing');
 assert.match(htmlSource, /function toggleComponentDashboard\(\)/, 'component state dashboard toggle is missing');
 assert.match(htmlSource, /id="btn-component-dashboard"/, 'component state dashboard menu control is missing');
 assert.match(htmlSource, /Show component state/, 'component state menu icon is missing');
 assert.doesNotMatch(styleSource, /#btn-component-dashboard::before/, 'component state menu still uses a pseudo-element icon');
-assert.match(htmlSource, /class="collapsed mobile-hidden"/, 'component state dashboard is not disabled by default');
+assert.doesNotMatch(htmlSource, /id="component-dashboard" class="collapsed mobile-hidden"/, 'component state dashboard should be enabled by default on desktop');
 assert.match(htmlSource, /matchMedia\('\(max-width: 700px\)'\)/, 'mobile dashboard behavior is missing');
 assert.match(styleSource, /#component-dashboard \{/, 'component state dashboard styling is missing');
 assert.match(styleSource, /#component-dashboard\.collapsed #component-dashboard-list/, 'dashboard collapse styling is missing');

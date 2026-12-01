@@ -200,7 +200,7 @@
         <div id="zoom-badge">100%</div>
         <div id="connection-toast" class="connection-toast hidden"></div>
 
-        <section id="component-dashboard" class="collapsed mobile-hidden" aria-live="polite">
+        <section id="component-dashboard" aria-live="polite">
           <div class="dashboard-header">
             <span class="dashboard-title">COMPONENT STATE</span>
             <span id="dashboard-count">0</span>
@@ -1083,9 +1083,13 @@ window.addEventListener('resize', function() {
     }
     list.innerHTML = components.map(function(c, i) {
       var result = valueText(c);
+      var missingPins = typeof getMissingPins === 'function' ? getMissingPins(c) : [];
+      var wiringReady = missingPins.length === 0;
+      var wiringText = wiringReady ? 'Ready' : 'Needs wiring: ' + missingPins.join(', ');
       return '<div class="dashboard-row"><span class="dashboard-name">' +
-        (labels[c.type] || c.type) + ' ' + (i + 1) + '</span><span class="dashboard-value ' +
-        result[1] + '">' + result[0] + '</span></div>';
+        (labels[c.type] || c.type) + ' ' + (i + 1) + '</span><span class="dashboard-reading"><span class="dashboard-value ' +
+        result[1] + '">' + result[0] + '</span><span class="dashboard-wiring ' +
+        (wiringReady ? 'ready' : 'needs-wiring') + '">' + wiringText + '</span></span></div>';
     }).join('');
   }
 
@@ -1095,7 +1099,11 @@ window.addEventListener('resize', function() {
   setTimeout(render, 100);
   setTimeout(function() {
     var dashboardButton = document.getElementById('btn-component-dashboard');
-    if (dashboardButton) dashboardButton.textContent = '◉ Show component state';
+    if (dashboardButton) {
+      dashboardButton.textContent = 'Hide component state';
+      dashboardButton.setAttribute('aria-pressed', 'true');
+      dashboardButton.setAttribute('aria-expanded', 'true');
+    }
   }, 0);
 })();
 
