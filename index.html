@@ -1058,7 +1058,7 @@ window.addEventListener('resize', function() {
       if (s.unsafeSince) return ['HOT · ' + Math.round((s.brightness || 0) * 100) + '%', 'warn'];
       return [s.on ? Math.round((s.brightness == null ? 1 : s.brightness) * 100) + '%' : 'OFF', s.on ? 'on' : 'dim'];
     }
-    if (c.type === 'resistor') return [(s.resistance || 200) + ' Ω', 'neutral'];
+    if (c.type === 'resistor') return ['PRESENT', 'neutral'];
     if (c.type === 'dht') return [String(s.temperature ?? 25) + '°C · ' + String(s.humidity ?? 55) + '% RH', 'sensor'];
     if (c.type === 'ultrasonic') return [String(s.distance ?? 100) + ' cm', 'sensor'];
     if (c.type === 'servo') return [String(Math.round(s.angle ?? 90)) + '°', 'on'];

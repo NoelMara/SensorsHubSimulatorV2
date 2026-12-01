@@ -24,7 +24,8 @@ assert.match(drawingSource, /ctx\.roundRect/, 'LED renderer is missing the redes
 assert.match(drawingSource, /Math\.round\(brightness \* 100\)/, 'LED renderer is missing brightness feedback');
 assert.match(drawingSource, /0\.22 \+ \(brightness \* 0\.78\)/, 'LED body opacity is not brightness-aware');
 assert.match(componentSource, /type: 'resistor'/, 'resistor component is missing');
-assert.match(componentSource, /resistance: 200/, '200 ohm resistor value is missing');
+assert.match(componentSource, /label: 'Resistor'/, 'generic resistor label is missing');
+assert.doesNotMatch(componentSource, /resistance:/, 'resistor should not store a selectable resistance value');
 assert.match(componentSource, /width: 64,\s*height: 24/, 'resistor component is still using the oversized dimensions');
 assert.match(drawingSource, /var x = c\.x, y = c\.y, w = 34, h = 12/, 'compact resistor body is missing');
 assert.match(drawingSource, /function drawResistor/, 'resistor renderer is missing');
@@ -32,8 +33,8 @@ assert.match(htmlSource, /addComponent\('resistor'\)/, 'resistor palette item is
 assert.match(htmlSource, /<span class="comp-name">Resistor<\/span>/, 'resistor palette label was not simplified');
 assert.match(source, /componentPinDirectlyConnectedToMcuPin/, 'direct pin connection helper is missing');
 assert.match(source, /LED is connected directly to GPIO and may burn out/, 'LED resistor protection warning is missing');
-assert.match(source, /Add a 200 Ω resistor/, 'LED resistor warning does not use the current 200 ohm value');
-assert.doesNotMatch(source, /Add a 220 Ω resistor/, 'LED resistor warning still uses the old 220 ohm value');
+assert.match(source, /Add a resistor/, 'LED resistor warning is missing');
+assert.doesNotMatch(source, /Add a 200 Ω resistor/, 'LED resistor warning should not include a fixed resistance value');
 assert.match(source, /burnoutMs = 8000/, 'delayed LED burnout timer is missing');
 assert.match(source, /damaged = true/, 'LED damaged state is missing');
 assert.match(source, /MCU pin -> resistor -> LED \+/, 'resistor series path is missing');

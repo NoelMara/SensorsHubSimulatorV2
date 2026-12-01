@@ -930,7 +930,7 @@ function createResistor(x, y) {
     width: 64,
     height: 24,
     pins: [],
-    state: { resistance: 200, label: 'Resistor' }
+    state: { label: 'Resistor' }
   };
 
   c.pins.push({ name: 'A', x: x - 32, y: y, side: 'left', type: 'passive', color: '#c0c7d6' });

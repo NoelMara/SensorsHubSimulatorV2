@@ -792,7 +792,7 @@ function updateLEDsOnPin(pinName, state) {
         comp.state.fault = 'LED is overheating — add a resistor';
 
         if (!comp.state._unsafeWarned && typeof showConnAlert === 'function') {
-          showConnAlert('Warning: LED is connected directly to GPIO and may burn out. Add a 200 Ω resistor.');
+          showConnAlert('Warning: LED is connected directly to GPIO and may burn out. Add a resistor.');
           comp.state._unsafeWarned = true;
         }
 

@@ -584,3 +584,22 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 2. Confirm components show no text icons.
 3. Confirm wired components show a green **Ready** badge.
 4. Confirm incomplete wiring shows a yellow **Needs wiring** badge.
+
+## Enhancement 08 — Simplified Generic Resistor
+
+**Date:** 2026-12-01
+
+### Changes
+
+- Removed the fixed `200 Ω` value from the resistor component state.
+- Kept the resistor as one simple visual and wireable safety component.
+- Changed the Component State reading to **PRESENT** instead of showing a resistance number.
+- Changed the LED safety warning to request a resistor without prescribing a value.
+- Updated the help text and regression tests to match the simplified design.
+
+### Browser test
+
+1. Add a **Resistor** from the Peripherals palette.
+2. Confirm Component State shows **PRESENT**, not an ohm value.
+3. Connect the resistor in series with an LED and confirm the safe circuit works.
+4. Connect an LED directly to GPIO and confirm the warning says to add a resistor without mentioning `200 Ω`.

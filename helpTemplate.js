@@ -170,7 +170,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#9673;</div>
           <div class="help-step-content">
             <div class="help-step-title">Show component state</div>
-            <div class="help-step-desc">Open the <strong>&#8943; More</strong> menu and choose <strong>Show component state</strong> to display live values such as LED brightness, sensor readings, button state, servo angle, and resistor value. Choose it again to hide the panel. It starts hidden so it does not cover the canvas.</div>
+            <div class="help-step-desc">Open the <strong>&#8943; More</strong> menu and choose <strong>Show component state</strong> to display live values such as LED brightness, sensor readings, button state, servo angle, and whether a resistor is present. Choose it again to hide the panel. It starts hidden so it does not cover the canvas.</div>
           </div>
         </div>
 
