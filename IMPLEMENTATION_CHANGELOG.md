@@ -719,6 +719,8 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Refined the Component Library styling after review: restored the original dark card contrast and spacing, keeping only a very subtle surface highlight so the library remains consistent with the previous design.
 - Clarified the Help wording for Validate circuit by retaining the beginner-friendly “Check the circuit” description alongside the updated menu label.
 - Made the Component Library category buttons glass-like, with a subtle active color for Microcontrollers, Lights, Sensors, Inputs, and Peripherals while leaving the original cards unchanged.
+- Expanded the Serial menu labels from “Monitor” and “Plotter” to “Serial Monitor” and “Serial Plotter,” and updated the Help wording to use the full names consistently.
+- Grouped the Serial Monitor and Serial Plotter Help sections next to each other in the Code tab for easier discovery.
 
 ### Browser test
 

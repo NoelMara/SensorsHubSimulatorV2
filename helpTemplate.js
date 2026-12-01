@@ -220,6 +220,14 @@ window.HELP_MODAL_HTML = `
         </div>
 
         <div class="help-step">
+          <div class="help-step-badge">&#9636;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Serial Plotter</div>
+            <div class="help-step-desc">Open <strong>Serial &rarr; Serial Plotter</strong> to graph labeled numeric output. For example, print <code>Temperature: 25.5</code> and <code>Humidity: 60</code>. The Serial Plotter keeps separate series, limits the graph to the chart area, and shows arrows when more than one series is available. Use <strong>Clear</strong> to remove points or <strong>✕</strong> to close the Serial Plotter.</div>
+          </div>
+        </div>
+
+        <div class="help-step">
           <div class="help-step-badge">{ }</div>
           <div class="help-step-content">
             <div class="help-step-title">Toggle the editor panel</div>
@@ -240,14 +248,6 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-content">
             <div class="help-step-title">Code layout</div>
             <div class="help-step-desc">Write one statement per line, and put <code>{</code>, <code>}</code>, <code>else</code>, and <code>catch</code> on their own lines. Blocks written on a single line, such as <code>if (x) { y(); }</code> or <code>void setup() { ... }</code>, are not simulated and are reported as errors.</div>
-          </div>
-        </div>
-
-        <div class="help-step">
-          <div class="help-step-badge">&#9636;</div>
-          <div class="help-step-content">
-            <div class="help-step-title">Serial Plotter</div>
-            <div class="help-step-desc">Open <strong>Serial &rarr; Plotter</strong> to graph labeled numeric output. For example, print <code>Temperature: 25.5</code> and <code>Humidity: 60</code>. The plotter keeps separate series, limits the graph to the chart area, and shows arrows when more than one series is available. Use <strong>Clear</strong> to remove points or <strong>✕</strong> to close the plotter.</div>
           </div>
         </div>
 
