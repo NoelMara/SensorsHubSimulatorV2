@@ -214,7 +214,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#9000;</div>
           <div class="help-step-content">
             <div class="help-step-title">Serial monitor</div>
-            <div class="help-step-desc">Click <strong>&#9000; Serial</strong> in the toolbar. Output from <code>Serial.println()</code> in Arduino or <code>print()</code> in MicroPython appears here. Type text and press <strong>SEND</strong> to feed input to a running sketch; use <code>Serial.readStringUntil('\\n')</code> to read a line. Type <code>/clear</code> and press <strong>SEND</strong> to clear the monitor. Sent text is marked with <code>&lt;</code>; sketch output is marked with <code>&gt;</code>.</div>
+            <div class="help-step-desc">Click <strong>&#9000; Serial</strong> in the toolbar. Output from <code>Serial.println()</code> in Arduino or <code>print()</code> in MicroPython appears here.<br><br><strong>Controls:</strong> Use <strong>PAUSE</strong> to temporarily stop new messages from appearing. Use <strong>RESUME</strong> to display buffered messages. Use <strong>COPY</strong> to copy the log without the visual prompt symbols.<br><br><strong>Input:</strong> Type text and press <strong>SEND</strong> to feed input to a running sketch. Use <code>Serial.readStringUntil('\\n')</code> to read a line. Sent text is marked with <code>&lt;</code>; sketch output is marked with <code>&gt;</code>.<br><br><strong>Clear:</strong> Type <code>/clear</code> and press <strong>SEND</strong> to clear the monitor.</div>
           </div>
         </div>
 
@@ -230,12 +230,16 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#10003;</div>
           <div class="help-step-content">
             <div class="help-step-title">What the simulator can run</div>
-            <div class="help-step-desc">Arduino: <code>setup()</code>/<code>loop()</code>, <code>#define</code>, <code>pinMode</code>, <code>digitalRead</code>/<code>digitalWrite</code>, <code>analogRead</code>/<code>analogWrite</code>, <code>delay</code>, <code>millis()</code>/<code>micros()</code>, <code>Serial</code>, <code>if</code>/<code>else</code>, <code>for</code> (including <code>i = i + 1</code>), <code>while</code>, <code>switch</code>/<code>case</code>, <code>try</code>/<code>catch</code>, fixed-size arrays (constant or variable indexes), simple helper functions, math helpers (<code>abs</code>, <code>min</code>, <code>max</code>, <code>round</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>random</code>), and libraries <code>DHT</code>, <code>Wire</code>, <code>Adafruit_SSD1306</code>, and <code>Servo</code>. MicroPython: <code>machine.Pin</code>, <code>time.sleep</code>, <code>print</code>, <code>dht</code>, and <code>ssd1306</code>. Unknown <code>#include</code> or <code>import</code> lines stop Run with a clear error, and any line or expression the simulator cannot run is reported in the <strong>Serial</strong> monitor instead of being silently skipped.</div>
+            <div class="help-step-desc"><strong>Arduino:</strong> <code>setup()</code>/<code>loop()</code>, <code>#define</code>, <code>pinMode</code>, <code>digitalRead</code>/<code>digitalWrite</code>, <code>analogRead</code>/<code>analogWrite</code>, <code>delay</code>, <code>millis()</code>/<code>micros()</code>, <code>Serial</code>, <code>if</code>/<code>else</code>, <code>for</code> (including <code>i = i + 1</code>), <code>while</code>, <code>switch</code>/<code>case</code>, <code>try</code>/<code>catch</code>, fixed-size arrays, simple helper functions, math helpers (<code>abs</code>, <code>min</code>, <code>max</code>, <code>round</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>random</code>), and libraries <code>DHT</code>, <code>Wire</code>, <code>Adafruit_SSD1306</code>, and <code>Servo</code>.<br><br><strong>MicroPython:</strong> <code>machine.Pin</code>, <code>time.sleep</code>, <code>print</code>, <code>dht</code>, and <code>ssd1306</code>.<br><br>Unknown <code>#include</code> or <code>import</code> lines stop Run with a clear error. Any line or expression the simulator cannot run is reported in the <strong>Serial</strong> monitor instead of being silently skipped.</div>
           </div>
         </div>
 
-        <div class="help-tip">
-          &#128221; <strong>Code layout:</strong> write one statement per line, and put <code>{</code>, <code>}</code>, <code>else</code>, and <code>catch</code> on their own lines. Blocks written on a single line (such as <code>if (x) { y(); }</code> or <code>void setup() { ... }</code>) are not simulated and are reported as errors.
+        <div class="help-step">
+          <div class="help-step-badge">&#9776;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Code layout</div>
+            <div class="help-step-desc">Write one statement per line, and put <code>{</code>, <code>}</code>, <code>else</code>, and <code>catch</code> on their own lines. Blocks written on a single line, such as <code>if (x) { y(); }</code> or <code>void setup() { ... }</code>, are not simulated and are reported as errors.</div>
+          </div>
         </div>
 
         <div class="help-tip">

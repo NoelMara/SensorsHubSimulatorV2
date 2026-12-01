@@ -666,6 +666,11 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Evaluated each separated print argument after expression splitting, completing the fix for `Sample 1`/`Sample 2`/`Sample 3` output.
 - Added Serial Monitor Pause/Resume with buffering, plus a Copy button for the visible serial log; the existing `/clear` command remains supported.
 - Updated Serial Monitor Copy to omit the visual `>` and `<` prompt prefixes from copied text.
+- Updated the Help panel to document Serial Monitor Pause, Resume, Copy, and `/clear` behavior.
+- Split the Code help section's supported-syntax description into separate Arduino, MicroPython, and unsupported-code paragraphs for readability.
+- Split the Serial Monitor help into separate output, controls, input, and clear sections.
+- Converted the Code layout guidance from a tip strip into a standard Help card matching the Libraries supported section.
+- Changed the Code layout badge to a `☷` layout icon so it is distinct from the general `{ }` Code icon.
 
 ### Browser test
 
