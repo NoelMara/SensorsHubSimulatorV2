@@ -206,7 +206,8 @@
 
         <section id="component-dashboard" aria-live="polite">
           <div class="dashboard-header">
-            <span class="dashboard-title">COMPONENT STATE</span>
+            <button class="dashboard-nav" type="button" aria-label="Previous dashboard view" onclick="cycleDashboardView(-1)">‹</button>
+            <span class="dashboard-title" id="dashboard-title">COMPONENT STATE</span>
             <span id="dashboard-count">0</span>
           </div>
           <div id="component-dashboard-list">
@@ -1115,6 +1116,7 @@ window.addEventListener('resize', function() {
    COMPONENT STATE DASHBOARD
    ============================================================ */
 (function() {
+  var dashboardView = 'components';
   var labels = {
     esp32: 'ESP32', pico: 'Pico', led: 'LED', resistor: 'Resistor',
     ultrasonic: 'HC-SR04', dht: 'DHT22', pir: 'PIR', ldr: 'LDR',
@@ -1144,10 +1146,34 @@ window.addEventListener('resize', function() {
     return [s.on ? 'ON' : 'READY', s.on ? 'on' : 'neutral'];
   }
 
+  function variableText(value) {
+    if (Array.isArray(value)) return '[' + value.map(function(item) { return String(item); }).join(', ') + ']';
+    if (value === undefined) return 'undefined';
+    if (value === null) return 'null';
+    return String(value);
+  }
+
+  function renderVariables(list, count) {
+    var source = typeof variables !== 'undefined' && variables ? variables : {};
+    var names = Object.keys(source).filter(function(name) { return !/^__/.test(name); }).sort();
+    if (count) count.textContent = names.length;
+    if (!names.length) {
+      list.innerHTML = '<div class="dashboard-empty">Run code with variables to inspect them.</div>';
+      return;
+    }
+    list.innerHTML = names.map(function(name) {
+      return '<div class="dashboard-row dashboard-variable-row"><span class="dashboard-name">' + name + '</span><span class="dashboard-value variable-value">' + variableText(source[name]) + '</span></div>';
+    }).join('');
+  }
+
   function render() {
     var list = document.getElementById('component-dashboard-list');
     var count = document.getElementById('dashboard-count');
     if (!list || typeof components === 'undefined') return;
+    if (dashboardView === 'variables') {
+      renderVariables(list, count);
+      return;
+    }
     if (count) count.textContent = components.length;
     if (!components.length) {
       list.innerHTML = '<div class="dashboard-empty">Add a component to inspect its state.</div>';
@@ -1177,6 +1203,22 @@ window.addEventListener('resize', function() {
       dashboardButton.setAttribute('aria-expanded', 'true');
     }
   }, 0);
+
+  window.setDashboardView = function(view) {
+    dashboardView = view === 'variables' ? 'variables' : 'components';
+    var title = document.getElementById('dashboard-title');
+    if (title) title.textContent = dashboardView === 'variables' ? 'CODE VARIABLES' : 'COMPONENT STATE';
+    var panel = document.getElementById('component-dashboard');
+    if (panel) {
+      panel.classList.remove('dashboard-view-changing');
+      void panel.offsetWidth;
+      panel.classList.add('dashboard-view-changing');
+    }
+    render();
+  };
+  window.cycleDashboardView = function(direction) {
+    setDashboardView(dashboardView === 'components' ? 'variables' : 'components');
+  };
 })();
 
 var dashboardFocusedComponentId = null;

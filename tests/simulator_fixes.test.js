@@ -193,6 +193,7 @@ const parseValueSection = source.slice(source.indexOf('function parseValue'), so
 assert.strictEqual((parseValueSection.match(/return decodeQuotedLiteral\(str\);/g) || []).length, 1, 'parseValue still has duplicate string parsing');
 assert.match(source, /return decodeQuotedLiteral\(content\);/, 'quoted content is not decoding escape sequences');
 assert.match(source, /return decodeQuotedLiteral\(p\);/, 'concatenated quoted strings are not decoding escape sequences');
+assert.match(source, /const unaryNot = str\.match\(\/\^!\\s\*\(\[A-Za-z_\]\\w\*\)\$\//, 'boolean negation assignments are not evaluated');
 assert.match(source, /String\(serialLineBuffer\)\.split\('\\n'\)/, 'serial output does not render decoded newlines');
 assert.match(source, /function trimSerialOutput\(out\)/, 'serial output line limit helper is missing');
 assert.match(source, /var maxLines = 500/, 'serial output line limit is missing');

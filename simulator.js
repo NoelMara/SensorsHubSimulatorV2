@@ -766,6 +766,9 @@ function evaluateLiteral(str) {
   str = applySimpleCastExpression(str);
   str = str.replace(/^F\((.+)\)$/, '$1');
 
+  const unaryNot = str.match(/^!\s*([A-Za-z_]\w*)$/);
+  if (unaryNot && variables[unaryNot[1]] !== undefined) return !Boolean(variables[unaryNot[1]]);
+
   if (variables[str] !== undefined) return variables[str];
   if (
     (str.startsWith('"') && str.endsWith('"')) ||

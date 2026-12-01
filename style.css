@@ -720,10 +720,16 @@ canvas {
 .dashboard-header { display:flex; align-items:center; justify-content:space-between;
   padding: 10px 12px; border-bottom: 1px solid var(--border);
   color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.dashboard-nav { width:20px; height:20px; padding:0; border:0; background:transparent; color:var(--text-dim); font-size:18px; line-height:18px; cursor:pointer; }
+.dashboard-nav:hover, .dashboard-nav:focus-visible { color:var(--green); outline:none; }
+.dashboard-title { flex:1; text-align:center; }
 #dashboard-count { color: var(--text-dim); font-size: 10px; }
 #component-dashboard.collapsed #component-dashboard-list { display:none; }
 #component-dashboard.mobile-hidden { display:none; }
 #component-dashboard-list { max-height: 250px; overflow-y: auto; }
+.dashboard-view-changing #component-dashboard-list { animation: dashboard-view-in 180ms ease-out; }
+@keyframes dashboard-view-in { from { opacity: .35; transform: translateX(6px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .dashboard-view-changing #component-dashboard-list { animation: none; } }
 .dashboard-row { display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.045); font-size: 10px; cursor:pointer; }
 .dashboard-row:hover, .dashboard-row:focus-visible { background: rgba(94,184,255,.10); outline: none; }
@@ -732,6 +738,9 @@ canvas {
 .dashboard-value { flex: 0 0 auto; color: var(--text-dim); font-weight:700; }
 .dashboard-value.on { color: var(--green); } .dashboard-value.warn { color: #ffcc44; }
 .dashboard-value.danger { color: #ff707b; } .dashboard-value.sensor { color: #7bdcff; }
+.dashboard-variable-row { cursor:default; }
+.dashboard-variable-row:hover { background: rgba(94,184,255,.06); }
+.variable-value { max-width: 130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#7bdcff; }
 .dashboard-wiring { max-width: 130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8px; font-weight:600; }
 .dashboard-wiring { padding:1px 5px; border-radius:999px; border:1px solid transparent; }
 .dashboard-wiring.ready { color: var(--green); background:rgba(69,217,167,.10); border-color:rgba(69,217,167,.22); }

@@ -671,6 +671,10 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Split the Serial Monitor help into separate output, controls, input, and clear sections.
 - Converted the Code layout guidance from a tip strip into a standard Help card matching the Libraries supported section.
 - Changed the Code layout badge to a `☷` layout icon so it is distinct from the general `{ }` Code icon.
+- Added a compact dashboard view switch so Component State and live Code Variables share the same panel space.
+- Made either dashboard arrow switch between the two views and added a short reduced-motion-aware transition.
+- Simplified the dashboard header to one toggle arrow because only two views are available.
+- Fixed boolean negation assignments such as `ledOn = !ledOn` so Code Variables shows the evaluated `true`/`false` value instead of the literal expression.
 
 ### Browser test
 
