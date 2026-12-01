@@ -43,6 +43,9 @@
     <button class="btn red" id="btn-delete" onclick="setTool('delete')" title="Delete (D)">
       <span>✕</span><span class="btn-label">Delete</span>
     </button>
+    <button class="btn color-tool" id="btn-color" onclick="setTool('color')" title="Color (C)">
+      <span class="color-icon" aria-hidden="true"></span><span class="btn-label">Color</span>
+    </button>
   </div>
 
   <div class="toolbar-sep"></div>
@@ -67,10 +70,10 @@
     <span>📘</span><span class="btn-label">Lessons ▾</span>
   </button>
   <button class="btn" id="btn-speed" data-menu onclick="toggleMenu('menu-speed', this)" title="Simulation speed">
-    <span class="speed-icon">◷</span><span class="btn-label">Speed ▾ N</span>
+    <span class="speed-icon" aria-hidden="true"></span><span class="btn-label">Speed ▾ N</span>
   </button>
   <button class="btn" data-menu onclick="toggleMenu('menu-more', this)" title="More actions">
-    <span>⋯</span><span class="btn-label">More ▾</span>
+    <span class="more-icon" aria-hidden="true">☰</span><span class="btn-label">More ▾</span>
   </button>
   <input id="project-file-input" type="file" accept=".json,application/json" hidden onchange="loadProjectFile(this.files[0]); this.value=''">
 
@@ -212,9 +215,8 @@
           <div class="selected-wire-title">SELECTED WIRE <button type="button" onclick="clearSelectedWire()" aria-label="Clear selected wire">✕</button></div>
           <div id="selected-wire-label">No wire selected</div>
           <div class="selected-wire-actions">
-            <label title="Change selected wire color"><span id="selected-wire-swatch"></span><input id="wire-color-picker" type="color" value="#7aa2f7" oninput="setSelectedWireColor(this.value)" onchange="setSelectedWireColor(this.value)"> Color</label>
-            <button type="button" onclick="resetSelectedWireColor()">Reset color</button>
-            <button type="button" onclick="resetSelectedWireRoute()">Reset route</button>
+            <label class="wire-color-action" title="Change selected wire color"><input id="wire-color-picker" type="color" value="#7aa2f7" oninput="setSelectedWireColor(this.value)" onchange="setSelectedWireColor(this.value)"><span>Choose color</span></label>
+            <button class="wire-reset-action" type="button" onclick="resetSelectedWireColor()">Reset color</button>
           </div>
         </section>
 
@@ -1303,7 +1305,7 @@ function clearSelectedWire() {
 setInterval(function() {
   var panel = document.getElementById('selected-wire-panel');
   if (!panel) return;
-  var wire = typeof selectedWire !== 'undefined' && selectedWire && typeof wires !== 'undefined' && wires.indexOf(selectedWire) !== -1 ? selectedWire : null;
+  var wire = typeof tool !== 'undefined' && tool === 'color' && typeof selectedWire !== 'undefined' && selectedWire && typeof wires !== 'undefined' && wires.indexOf(selectedWire) !== -1 ? selectedWire : null;
   panel.hidden = !wire;
   if (!wire) return;
   var p1 = typeof findPinById === 'function' ? findPinById(wire.pin1Id) : null;

@@ -1907,6 +1907,11 @@ function handleCanvasMouseDown(e) {
       selectedWire = wireHit.wire;
       var wireColorPicker = document.getElementById('wire-color-picker');
       if (wireColorPicker) wireColorPicker.value = selectedWire.color || getDefaultWireColor(selectedWire);
+      if (tool === 'color') {
+        updateStatus('Wire selected for coloring');
+        draw();
+        return;
+      }
       if (wireHit.type === 'waypoint') {
         // Corners are selection targets only. Dragging a corner freely is what
         // produced diagonal wires; bends are made with the segment diamonds.
@@ -1949,6 +1954,11 @@ function handleCanvasMouseDown(e) {
         return;
       }
     }
+  }
+
+  if (tool === 'color') {
+    updateStatus('Select a wire to change its color');
+    return;
   }
 
   if (tool === 'move') {
@@ -2308,6 +2318,7 @@ window.addEventListener('keydown', function(e) {
   if (e.key === 'w' || e.key === 'W') setTool('wire');
   if (e.key === 'm' || e.key === 'M') setTool('move');
   if (e.key === 'd' || e.key === 'D') setTool('delete');
+  if (e.key === 'c' || e.key === 'C') setTool('color');
 
   if (e.key === 'Escape') {
     wireStart = null;

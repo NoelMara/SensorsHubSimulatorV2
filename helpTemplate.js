@@ -18,6 +18,7 @@ window.HELP_MODAL_HTML = `
       <button class="help-tab" role="tab" onclick="switchHelpTab('basics',this)">&#128640; Basics</button>
       <button class="help-tab" role="tab" onclick="switchHelpTab('wiring',this)">&#12336; Wiring</button>
       <button class="help-tab" role="tab" onclick="switchHelpTab('code',this)">{ } Code</button>
+      <button class="help-tab" role="tab" onclick="switchHelpTab('reference',this)">&#128214; Reference</button>
       <button class="help-tab" role="tab" onclick="switchHelpTab('components',this)">&#128230; Components</button>
       <button class="help-tab" role="tab" onclick="switchHelpTab('shortcuts',this)">&#9000; Shortcuts</button>
       <button class="help-tab" role="tab" onclick="switchHelpTab('rules',this)">&#128203; Rules</button>
@@ -92,7 +93,7 @@ window.HELP_MODAL_HTML = `
       </div>
 
       <div class="help-pane" id="help-pane-wiring">
-        <p class="help-intro">Wires connect pins and automatically choose a clear path around the parts. Wires are always horizontal or vertical, and they may cross each other; only runs that would overlap are spread apart. SensorsHub also checks each component's required pins before that part can respond reliably.</p>
+        <p class="help-intro">Wires connect the pins on your parts. SensorsHub automatically draws a clear horizontal or vertical path around the components. If two wires use the same space, the simulator separates them so you can tell them apart. It also checks whether each part has the power, ground, and signal connections it needs.</p>
 
         <div class="help-step">
           <div class="help-step-badge">&#12336;</div>
@@ -122,7 +123,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#8869;</div>
           <div class="help-step-content">
             <div class="help-step-title">Show or hide wire controls</div>
-            <div class="help-step-desc">Open the <strong>&#8943; More</strong> menu and choose <strong>&#8869; Show wire controls</strong> to show or hide bend <strong>&#9670; diamonds</strong> (draggable) and <strong>&#9679; corner</strong> markers (click to select). This changes only the display.</div>
+            <div class="help-step-desc">Open the <strong>☰ More</strong> menu and choose <strong>&#8869; Show wire controls</strong> to show or hide bend <strong>&#9670; diamonds</strong> (draggable) and <strong>&#9679; corner</strong> markers (click to select). This changes only the display.</div>
           </div>
         </div>
 
@@ -138,7 +139,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#8635;</div>
           <div class="help-step-content">
             <div class="help-step-title">Reset a wire route</div>
-            <div class="help-step-desc">Click a wire, open the <strong>&#8943; More</strong> menu, then choose <strong>Reset selected wire</strong>. This removes manual bends and creates a fresh automatic route without disconnecting the pins. Choose <strong>Reset all wire routes</strong> to do the same for every wire at once.</div>
+            <div class="help-step-desc">Select a wire in <strong>Wire</strong> or <strong>Move</strong> mode, open the <strong>☰ More</strong> menu, then choose <strong>Reset selected wire</strong>. This removes manual bends and creates a fresh automatic route without disconnecting the pins. Choose <strong>Reset all wire routes</strong> to do the same for every wire at once.</div>
           </div>
         </div>
 
@@ -146,7 +147,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#9673;</div>
           <div class="help-step-content">
             <div class="help-step-title">Change a wire color</div>
-            <div class="help-step-desc">Choose <strong>&#10021; Move</strong>, then click the wire line or a <strong>&#9679; corner</strong> to select that wire. Open the <strong>&#8943; More</strong> menu and choose <strong>Wire color</strong>. Use <strong>Reset wire color</strong> to restore the automatic default color.</div>
+            <div class="help-step-desc">Choose the <strong>Color</strong> tool or press <kbd>C</kbd>, then click the wire line or a <strong>&#9679; corner</strong> to select that wire. Use <strong>Choose color</strong> in the Selected Wire panel to change it. Use <strong>Reset color</strong> to restore the automatic default color. Route reset stays under <strong>More &rarr; Wiring tools</strong>.</div>
           </div>
         </div>
 
@@ -162,7 +163,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#128465;</div>
           <div class="help-step-content">
             <div class="help-step-title">Clear the entire canvas</div>
-            <div class="help-step-desc">Open the <strong>⋯ More</strong> menu and choose <strong>Clear all</strong> to remove every component and wire from the canvas.</div>
+            <div class="help-step-desc">Open the <strong>☰ More</strong> menu and choose <strong>Clear all</strong> to remove every component and wire from the canvas.</div>
           </div>
         </div>
 
@@ -170,20 +171,20 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#9673;</div>
           <div class="help-step-content">
             <div class="help-step-title">Show component state</div>
-            <div class="help-step-desc">Open the <strong>&#8943; More</strong> menu and choose <strong>Show component state</strong> to display live values such as LED brightness, sensor readings, button state, servo angle, and whether a resistor is present. Choose it again to hide the panel. It starts hidden so it does not cover the canvas.</div>
+            <div class="help-step-desc">Open the <strong>☰ More</strong> menu and choose <strong>Show component state</strong> to display live hardware values such as LED brightness, sensor readings, button state, servo angle, and whether a resistor is present. Use the arrow in the panel to switch to <strong>Code Variables</strong>, which shows values created by your sketch. Choose the dashboard action again to hide the panel. It starts hidden so it does not cover the canvas.</div>
           </div>
         </div>
 
         <div class="help-step">
           <div class="help-step-badge">&#10003;</div>
           <div class="help-step-content">
-            <div class="help-step-title">Check the circuit</div>
-            <div class="help-step-desc">Open the <strong>&#8943; More</strong> menu and choose <strong>Check circuit</strong> to find components with missing required connections, such as power, ground, or signal wires.</div>
+            <div class="help-step-title">Validate the circuit</div>
+            <div class="help-step-desc">This is the <strong>Check the circuit</strong> action. Open the <strong>☰ More</strong> menu and choose <strong>Validate circuit</strong> to find components with missing required connections, such as power, ground, or signal wires.</div>
           </div>
         </div>
 
         <div class="help-tip">
-          &#127912; <strong>Wire colors:</strong> the color is chosen automatically from the pin type &mdash; red is power, brown is ground, green is a signal, cyan is UART. Use <strong>&#8943; More &rarr; Wire color</strong> to change a selected wire.
+          &#127912; <strong>Wire colors:</strong> the color is chosen automatically from the pin type &mdash; red is power, brown is ground, green is a signal, cyan is UART. Choose the <strong>Color</strong> tool, click a wire, then use <strong>Choose color</strong> in the Selected Wire panel.
         </div>
 
         <div class="help-tip">
@@ -192,7 +193,7 @@ window.HELP_MODAL_HTML = `
       </div>
 
       <div class="help-pane" id="help-pane-code">
-        <p class="help-intro">The editor supports two beginner-friendly code choices: Arduino C++ for ESP32 and MicroPython for Pico.</p>
+        <p class="help-intro">The editor supports two beginner-friendly code choices: Arduino code for ESP32 and MicroPython code for Pico. You do not need to know every command at once—start with a lesson and change one line at a time.</p>
 
         <div class="help-step">
           <div class="help-step-badge">&#8644;</div>
@@ -229,8 +230,8 @@ window.HELP_MODAL_HTML = `
         <div class="help-step">
           <div class="help-step-badge">&#10003;</div>
           <div class="help-step-content">
-            <div class="help-step-title">What the simulator can run</div>
-            <div class="help-step-desc"><strong>Arduino:</strong> <code>setup()</code>/<code>loop()</code>, <code>#define</code>, <code>pinMode</code>, <code>digitalRead</code>/<code>digitalWrite</code>, <code>analogRead</code>/<code>analogWrite</code>, <code>delay</code>, <code>millis()</code>/<code>micros()</code>, <code>Serial</code>, <code>if</code>/<code>else</code>, <code>for</code> (including <code>i = i + 1</code>), <code>while</code>, <code>switch</code>/<code>case</code>, <code>try</code>/<code>catch</code>, fixed-size arrays, simple helper functions, math helpers (<code>abs</code>, <code>min</code>, <code>max</code>, <code>round</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>random</code>), and libraries <code>DHT</code>, <code>Wire</code>, <code>Adafruit_SSD1306</code>, and <code>Servo</code>.<br><br><strong>MicroPython:</strong> <code>machine.Pin</code>, <code>time.sleep</code>, <code>print</code>, <code>dht</code>, and <code>ssd1306</code>.<br><br>Unknown <code>#include</code> or <code>import</code> lines stop Run with a clear error. Any line or expression the simulator cannot run is reported in the <strong>Serial</strong> monitor instead of being silently skipped.</div>
+            <div class="help-step-title">Code basics</div>
+            <div class="help-step-desc">Arduino code uses <code>setup()</code> once and <code>loop()</code> repeatedly. MicroPython code can start at the top and commonly repeats with <code>while True</code>. Both modes can read sensors, control lights and other parts, make decisions with <code>if</code>, repeat actions with loops, and print messages. Start with a lesson and change one small part at a time. If a command is not supported, Run reports it in the <strong>Serial</strong> monitor instead of silently skipping it.</div>
           </div>
         </div>
 
@@ -242,9 +243,47 @@ window.HELP_MODAL_HTML = `
           </div>
         </div>
 
+        <div class="help-step">
+          <div class="help-step-badge">&#9636;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Serial Plotter</div>
+            <div class="help-step-desc">Open <strong>Serial &rarr; Plotter</strong> to graph labeled numeric output. For example, print <code>Temperature: 25.5</code> and <code>Humidity: 60</code>. The plotter keeps separate series, limits the graph to the chart area, and shows arrows when more than one series is available. Use <strong>Clear</strong> to remove points or <strong>✕</strong> to close the plotter.</div>
+          </div>
+        </div>
+
         <div class="help-tip">
           &#128161; <strong>Libraries supported:</strong> This simulator includes built-in support for <code>DHT</code>, <code>Wire</code>, <code>Adafruit_SSD1306</code>, and <code>Servo</code>. Include them in Arduino mode just like normal sketches. Simple casts such as <code>(char)</code> and <code>(int)</code> are supported for serial-command examples.
         </div>
+      </div>
+
+      <div class="help-pane" id="help-pane-reference">
+        <p class="help-intro">This tab is for exact command names. You can ignore it while learning the basics and return here when you want to check a command. <strong>Program structure</strong> tells code what runs once or repeats. <strong>Pin commands</strong> control LEDs and read buttons or sensors. <strong>Analog commands</strong> read changing values. <strong>PWM commands</strong> control brightness, speed, or servo position. <strong>Timing commands</strong> wait or measure distance. <strong>Libraries</strong> add support for parts such as DHT22, OLED displays, and servos.</p>
+
+        <div class="help-step">
+          <div class="help-step-badge">&#9881;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Arduino / ESP32 commands</div>
+            <div class="help-step-desc"><strong>Program structure:</strong> <code>setup()</code> runs once at startup; <code>loop()</code> repeats; <code>#define</code> gives a name to a value.<br><br><strong>Values:</strong> <code>int</code> stores whole numbers, <code>float</code> stores decimal numbers, <code>bool</code> stores true/false, and <code>String</code> stores text.<br><br><strong>Pins:</strong> <code>pinMode</code> prepares a pin, <code>digitalRead</code> reads ON/OFF, <code>digitalWrite</code> controls ON/OFF, <code>analogRead</code> reads a changing value, and <code>analogWrite</code> controls output strength.<br><br><strong>Timing and serial:</strong> <code>delay</code> waits, <code>millis()</code> and <code>micros()</code> measure running time, <code>pulseIn</code> measures a pulse, and <code>Serial</code> prints messages.<br><br><strong>Logic:</strong> <code>if</code>/<code>else</code> makes decisions, <code>for</code> and <code>while</code> repeat actions, and <code>switch</code>/<code>case</code> chooses between values.<br><br><strong>Math:</strong> <code>abs</code> finds distance from zero, <code>min</code>/<code>max</code> find smaller or larger values, <code>round</code>/<code>floor</code>/<code>ceil</code> change decimals to whole numbers, <code>sqrt</code> finds a square root, <code>pow</code> raises a number to a power, and <code>random</code> creates a random number.<br><br><strong>Libraries:</strong> <code>DHT</code> reads temperature and humidity, <code>Wire</code> communicates with I2C parts, <code>Adafruit_SSD1306</code> controls the OLED, and <code>Servo</code> controls servo angles.</div>
+          </div>
+        </div>
+
+        <div class="help-step">
+          <div class="help-step-badge">&#128187;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">MicroPython / Pico commands</div>
+            <div class="help-step-desc"><strong>Pin input/output:</strong> <code>machine.Pin</code> represents a physical pin. <code>Pin.IN</code> reads a button or sensor, <code>Pin.OUT</code> controls an LED, and <code>Pin.value()</code> reads or changes its 0/1 value. <code>Pin.PULL_UP</code> and <code>Pin.PULL_DOWN</code> keep an unpressed button reading stable.<br><br><strong>Analog and PWM:</strong> <code>machine.ADC</code> and <code>ADC.read_u16()</code> read changing sensor levels. <code>machine.PWM</code> creates a fast signal, <code>PWM.freq()</code> sets its speed, and <code>PWM.duty_u16()</code> controls how long it stays ON for brightness or servo position.<br><br><strong>Timing and output:</strong> <code>time.sleep()</code>, <code>time.sleep_ms()</code>, and <code>time.sleep_us()</code> wait; <code>print()</code> shows messages; <code>time_pulse_us()</code> measures a pulse for distance sensors.<br><br><strong>Sensors and display:</strong> <code>dht.measure()</code> takes a new reading, then <code>temperature()</code> and <code>humidity()</code> return the results; <code>ssd1306.SSD1306_I2C</code> controls the OLED.<br><br><strong>Logic:</strong> <code>if</code>/<code>elif</code>/<code>else</code> makes decisions, <code>while</code> repeats while a condition is true, <code>for</code> with <code>range</code> repeats a set number of times, and <code>try</code>/<code>except</code> handles supported errors.</div>
+          </div>
+        </div>
+
+        <div class="help-step">
+          <div class="help-step-badge">&#8644;</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Same goal, different code</div>
+            <div class="help-step-desc">Both boards can do the same kind of job, but the commands look different.<br><br><strong>1. Show a message</strong><br><strong>Arduino / ESP32:</strong> <code>Serial.println("Hello")</code><br><strong>MicroPython / Pico:</strong> <code>print("Hello")</code><br><br><strong>2. Make a decision</strong><br><strong>Arduino / ESP32:</strong> <code>if (buttonState) { }</code><br><strong>MicroPython / Pico:</strong> <code>if button.value():</code><br>MicroPython puts the code for that decision on the next indented line.<br><br><strong>3. Repeat work</strong><br><strong>Arduino / ESP32:</strong> put repeating code inside <code>loop()</code>.<br><strong>MicroPython / Pico:</strong> commonly use <code>while True:</code>.<br><br>Use the Arduino commands with ESP32 and the MicroPython commands with Pico.</div>
+          </div>
+        </div>
+
+        <div class="help-tip">&#128161; <strong>Important:</strong> These are the commands SensorsHub currently understands. It is not a full Arduino or MicroPython interpreter. Unsupported commands are reported in Serial instead of being silently skipped.</div>
       </div>
 
       <div class="help-pane" id="help-pane-components">
@@ -367,6 +406,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-shortcut-row"><div class="help-shortcut-keys"><kbd>W</kbd></div><div class="help-shortcut-label">Activate Wire tool</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys"><kbd>M</kbd></div><div class="help-shortcut-label">Activate Move tool</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys"><kbd>D</kbd></div><div class="help-shortcut-label">Activate Delete tool</div></div>
+          <div class="help-shortcut-row"><div class="help-shortcut-keys"><kbd>C</kbd></div><div class="help-shortcut-label">Activate Color tool</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Z</kbd></div><div class="help-shortcut-label">Undo last action</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Y</kbd></div><div class="help-shortcut-label">Redo the last undone action</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys"><kbd>Esc</kbd></div><div class="help-shortcut-label">Cancel the current wire or close the help modal</div></div>
@@ -438,7 +478,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">6</div>
           <div class="help-step-content">
             <div class="help-step-title">Use simulator-supported commands</div>
-            <div class="help-step-desc">MicroPython support covers: <code>Pin</code>, <code>value()</code>, <code>ADC.read_u16()</code>, <code>PWM.freq()</code>, <code>PWM.duty_u16()</code>, <code>time.sleep()</code>, <code>time.sleep_ms()</code>, <code>time.sleep_us()</code>, <code>print()</code>, <code>time_pulse_us()</code>, and simple <code>try/except</code>. Arduino support follows built-in simulator functions, common serial input patterns, simple casts, and the included libraries.</div>
+            <div class="help-step-desc">For MicroPython, begin with <code>Pin</code> and <code>value()</code> for buttons and LEDs, <code>ADC.read_u16()</code> for analog sensors, <code>PWM.freq()</code> and <code>PWM.duty_u16()</code> for PWM parts, <code>time.sleep()</code> for waiting, <code>print()</code> for messages, and <code>time_pulse_us()</code> for distance sensors. These are simulator commands, not a complete replacement for every MicroPython library.</div>
           </div>
         </div>
 

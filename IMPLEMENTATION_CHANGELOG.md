@@ -696,6 +696,29 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Matched the wire color rows to the standard menu-item styling for a consistent appearance.
 - Added consistent section headings to the File, Serial, and Speed menus.
 - Moved wire color actions from More into a contextual Selected wire card showing the active wire endpoints and controls.
+- Added a separate Color tool beside Wire, Move, and Delete; Color mode selects wires only for recoloring without starting, moving, or deleting connections.
+- Limited the Selected Wire color panel to Color mode so it does not appear while using Wire, Move, or Delete.
+- Kept route reset actions in More → Wiring tools and limited Color mode to color selection and color reset.
+- Replaced the small Speed text glyph with a CSS-drawn clock icon that matches the toolbar styling on desktop and mobile.
+- Replaced the ambiguous Color target glyph with a compact monochrome palette icon made in CSS.
+- Removed the duplicate circular wire-color preview so the Selected Wire panel uses only the native rectangular color picker.
+- Redesigned the Selected Wire color actions into two equal compact controls: Choose color and Reset color.
+- Replaced the More button's plain ellipsis with a menu icon that remains recognizable when toolbar labels are hidden on mobile.
+- Updated Help to document the Color tool, Selected Wire color panel, More route controls, Validate circuit naming, Code Variables dashboard, Serial Plotter, and the Color keyboard shortcut.
+- Expanded the Help runtime guide with balanced Arduino and MicroPython feature lists, including GPIO, ADC, PWM, timing, sensors, displays, loops, and error-handling support.
+- Simplified beginner Help wording and added plain-language explanations for GPIO, ADC, PWM, pin modes, sensor readings, and simulator command limits.
+- Split the Code help into a short beginner-friendly Code basics section and an expandable Technical command reference.
+- Added a visible Help → Reference tab for the exact Arduino and MicroPython command lists, keeping the Code tab focused on beginner guidance.
+- Enlarged the Help modal and added plain-language purpose descriptions to the Reference command groups so beginners can understand when each group is used.
+- Expanded the Reference tab so each major Arduino and MicroPython command group explains what the commands do and when to use them.
+- Added spacing between Reference command groups so the technical explanations are easier to scan.
+- Reduced the Reference tab's group spacing so it stays readable without excessive gaps.
+- Reworked the shared Reference explanation into concrete “Same goal, different code” examples for printing, decisions, and repeating work.
+- Widened the desktop Help modal to give the expanded tab row more room after adding Reference.
+- Applied a stronger glass effect to the Serial Monitor and Serial Plotter while keeping their output and controls readable.
+- Refined the Component Library styling after review: restored the original dark card contrast and spacing, keeping only a very subtle surface highlight so the library remains consistent with the previous design.
+- Clarified the Help wording for Validate circuit by retaining the beginner-friendly “Check the circuit” description alongside the updated menu label.
+- Made the Component Library category buttons glass-like, with a subtle active color for Microcontrollers, Lights, Sensors, Inputs, and Peripherals while leaving the original cards unchanged.
 
 ### Browser test
 
