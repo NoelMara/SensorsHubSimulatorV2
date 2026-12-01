@@ -727,8 +727,9 @@ canvas {
 .dashboard-value.on { color: var(--green); } .dashboard-value.warn { color: #ffcc44; }
 .dashboard-value.danger { color: #ff707b; } .dashboard-value.sensor { color: #7bdcff; }
 .dashboard-wiring { max-width: 130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8px; font-weight:600; }
-.dashboard-wiring.ready { color: var(--green); }
-.dashboard-wiring.needs-wiring { color: var(--yellow); }
+.dashboard-wiring { padding:1px 5px; border-radius:999px; border:1px solid transparent; }
+.dashboard-wiring.ready { color: var(--green); background:rgba(69,217,167,.10); border-color:rgba(69,217,167,.22); }
+.dashboard-wiring.needs-wiring { color: var(--yellow); background:rgba(255,202,95,.10); border-color:rgba(255,202,95,.24); }
 .dashboard-empty { padding: 12px; color: var(--text-dim); font-size: 10px; line-height: 1.4; }
 
 /* ── Connection alert ── */

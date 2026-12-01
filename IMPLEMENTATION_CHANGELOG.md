@@ -566,3 +566,21 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 3. Click or tap different dashboard rows and confirm the matching component is highlighted.
 4. Click another row before the previous highlight disappears and confirm the new component becomes highlighted.
 5. Focus a row with the keyboard and press Enter or Space.
+
+## Enhancement 07 — Component State Status Styling
+
+**Date:** 2026-12-01
+
+### Changes
+
+- Removed the inconsistent text icons from Component State dashboard rows.
+- Kept one compact wiring-status badge per row: green **Ready** or yellow **Needs wiring**.
+- Added a subtle rounded badge background and border so the status remains readable without taking much space.
+- Added regression checks confirming icons stay removed and both wiring states remain styled.
+
+### Browser test
+
+1. Open the Component State dashboard.
+2. Confirm components show no text icons.
+3. Confirm wired components show a green **Ready** badge.
+4. Confirm incomplete wiring shows a yellow **Needs wiring** badge.
