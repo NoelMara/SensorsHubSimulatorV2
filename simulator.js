@@ -4801,6 +4801,123 @@ function executeLineWithDelay(line, phase, sourceLine) {
 
 var serialOutputPaused = false;
 var pausedSerialMessages = [];
+var serialPlotSeries = {};
+var serialPlotOrder = [];
+var serialPlotColors = ['#45d9a7', '#7bdcff', '#ffcc5c', '#ff7b9c'];
+var serialPlotActiveIndex = 0;
+var serialPlotActiveLabel = '';
+
+function openSerialPlotter() {
+  var panel = document.getElementById('serial-plotter-panel');
+  if (panel) {
+    var visible = panel.classList.toggle('visible');
+    if (visible) drawSerialPlotter();
+  }
+}
+
+function openSerialMonitor() {
+  var panel = document.getElementById('serial-monitor');
+  if (panel) panel.classList.toggle('visible');
+}
+
+function toggleSerialPlotter() {
+  var panel = document.getElementById('serial-plotter-panel');
+  if (panel) panel.classList.toggle('visible');
+}
+
+function clearSerialPlotter() {
+  serialPlotSeries = {};
+  serialPlotOrder = [];
+  serialPlotActiveIndex = 0;
+  drawSerialPlotter();
+}
+
+function cycleSerialPlotSeries(direction) {
+  if (!serialPlotOrder.length) return;
+  serialPlotActiveIndex = (serialPlotActiveIndex + direction + serialPlotOrder.length) % serialPlotOrder.length;
+  serialPlotActiveLabel = serialPlotOrder[serialPlotActiveIndex];
+  drawSerialPlotter();
+}
+
+function addSerialPlotValue(text) {
+  var raw = String(text == null ? '' : text).trim();
+  var pairPattern = /([A-Za-z][\w .-]*?)\s*[:=]\s*([-+]?\d*\.?\d+(?:e[-+]?\d+)?)/gi;
+  var pair; var found = false;
+  while ((pair = pairPattern.exec(raw)) !== null) {
+    var labeledValue = Number(pair[2]);
+    if (!isFinite(labeledValue)) continue;
+    addSerialPlotSeriesValue(pair[1].trim(), labeledValue);
+    found = true;
+  }
+  if (found) return;
+  var match = raw.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/i);
+  if (!match) return;
+  var value = Number(match[0]);
+  if (!isFinite(value)) return;
+  addSerialPlotSeriesValue(raw.slice(0, match.index).replace(/[:=\s]+$/, '').trim() || 'Value', value);
+}
+
+function addSerialPlotSeriesValue(label, value) {
+  if (!serialPlotSeries[label]) {
+    serialPlotSeries[label] = [];
+    serialPlotOrder.push(label);
+    if (serialPlotActiveLabel === label) serialPlotActiveIndex = serialPlotOrder.length - 1;
+  }
+  serialPlotSeries[label].push(value);
+  if (serialPlotSeries[label].length > 120) serialPlotSeries[label].shift();
+  var plotter = document.getElementById('serial-plotter-panel');
+  if (plotter && plotter.classList.contains('visible')) drawSerialPlotter();
+}
+
+function drawSerialPlotter() {
+  var canvas = document.getElementById('serial-plotter-canvas');
+  if (!canvas || !canvas.parentElement || canvas.parentElement.hidden) return;
+  var width = Math.max(10, canvas.clientWidth);
+  var height = Math.max(10, canvas.clientHeight);
+  var scale = window.devicePixelRatio || 1;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  var ctx = canvas.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = 'rgba(255,255,255,.08)';
+  ctx.lineWidth = 1;
+  for (var gy = 1; gy < 4; gy++) { var y = (height * gy) / 4; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+  var allValues = [];
+  serialPlotOrder.forEach(function(name) { allValues = allValues.concat(serialPlotSeries[name] || []); });
+  if (!allValues.length) return;
+  var min = Math.min.apply(null, allValues);
+  var max = Math.max.apply(null, allValues);
+  if (min === max) { min -= 1; max += 1; }
+  var pad = 8;
+  var activeName = serialPlotOrder[serialPlotActiveIndex] || serialPlotOrder[0];
+  var points = serialPlotSeries[activeName] || [];
+  if (points.length) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, height);
+    ctx.clip();
+    ctx.strokeStyle = serialPlotColors[serialPlotActiveIndex % serialPlotColors.length];
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    points.forEach(function(value, index) {
+      var x = points.length === 1 ? width / 2 : (index / (points.length - 1)) * (width - pad * 2) + pad;
+      var pointY = height - pad - ((value - min) / (max - min)) * (height - pad * 2);
+      if (index === 0) ctx.moveTo(x, pointY); else ctx.lineTo(x, pointY);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+  var label = document.getElementById('plotter-label');
+  var latest = document.getElementById('plotter-value');
+  var previous = document.getElementById('plotter-prev');
+  var next = document.getElementById('plotter-next');
+  var hasMultipleSeries = serialPlotOrder.length > 1;
+  if (previous) previous.hidden = !hasMultipleSeries;
+  if (next) next.hidden = !hasMultipleSeries;
+  if (label) label.textContent = activeName || 'Waiting for numeric output';
+  if (latest) latest.textContent = points.length ? String(points[points.length - 1]) : '—';
+}
 
 function addSerialMessage(msg, newLine) {
   if (serialOutputPaused) {
@@ -4812,6 +4929,7 @@ function addSerialMessage(msg, newLine) {
 
   if (newLine) {
     serialLineBuffer += msg;
+    String(serialLineBuffer).split('\n').forEach(function(text) { addSerialPlotValue(text); });
     String(serialLineBuffer).split('\n').forEach(function(text) {
       var line = document.createElement('div');
       line.className = 'serial-line';
@@ -4838,6 +4956,10 @@ function clearSerialOutput() {
   if (out) out.innerHTML = '';
   serialLineBuffer = '';
   pausedSerialMessages = [];
+  serialPlotSeries = {};
+  serialPlotOrder = [];
+  serialPlotActiveIndex = 0;
+  drawSerialPlotter();
 }
 
 function toggleSerialPause() {

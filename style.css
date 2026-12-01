@@ -393,6 +393,9 @@ html, body {
 }
 #btn-wire-controls { order: -1; }
 .lesson-group-title:first-child { border-top: 0; margin-top: 2px; }
+.menu-section-title { margin:7px 8px 3px; padding-top:5px; border-top:1px solid var(--border); color:var(--accent); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.menu-section-title:first-child { border-top:0; margin-top:2px; }
+#menu-more #btn-wire-controls { order:initial; }
 #menu-lessons { max-height: min(72vh, 560px); overflow-y: auto; }
 .lesson-board-switch { display: flex; gap: 4px; padding: 2px 2px 8px; }
 .lesson-board-tab {
@@ -409,6 +412,7 @@ html, body {
   text-align: left; cursor: pointer; width: 100%;
 }
 .menu-item:hover { background: rgba(94,184,255,0.10); color: var(--text-bright); }
+.menu-item-help { margin-left:auto; color:var(--text-dim); font-size:9px; font-weight:500; }
 .menu-item.speed-option.active { background: rgba(94,184,255,0.18); border: 1px solid rgba(94,184,255,0.48); color: var(--text-bright); box-shadow: inset 0 0 14px rgba(94,184,255,0.08); }
 .menu-item.speed-option.active::after { content: '✓'; margin-left: auto; color: var(--accent); font-weight: 800; }
 .menu-item.danger:hover { background: rgba(255,112,123,0.12); color: var(--red); }
@@ -741,6 +745,17 @@ canvas {
 .dashboard-variable-row { cursor:default; }
 .dashboard-variable-row:hover { background: rgba(94,184,255,.06); }
 .variable-value { max-width: 130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#7bdcff; }
+#selected-wire-panel { position:absolute; left:16px; top:16px; z-index:24; width:230px; padding:10px; border:1px solid rgba(122,162,247,.35); border-radius:10px; background:rgba(7,14,22,.78); backdrop-filter:blur(14px); box-shadow:var(--shadow-md); color:var(--text); font-size:10px; }
+#selected-wire-panel[hidden] { display:none; }
+.selected-wire-title { display:flex; justify-content:space-between; align-items:center; color:var(--accent); font-size:9px; font-weight:800; letter-spacing:.1em; }
+.selected-wire-title button { border:0; background:transparent; color:var(--text-dim); cursor:pointer; }
+.selected-wire-title button:hover { color:var(--red); }
+#selected-wire-label { margin:7px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-dim); font-family:var(--font-mono); }
+.selected-wire-actions { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+.selected-wire-actions button, .selected-wire-actions label { border:1px solid var(--border); border-radius:6px; padding:4px 6px; background:rgba(255,255,255,.035); color:var(--text-dim); font-size:9px; cursor:pointer; }
+.selected-wire-actions button:hover, .selected-wire-actions label:hover { color:var(--text-bright); border-color:var(--border-strong); }
+.selected-wire-actions input { width:18px; height:14px; padding:0; border:0; vertical-align:middle; background:transparent; cursor:pointer; }
+#selected-wire-swatch { display:inline-block; width:7px; height:7px; margin-right:3px; border-radius:50%; background:#7aa2f7; }
 .dashboard-wiring { max-width: 130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8px; font-weight:600; }
 .dashboard-wiring { padding:1px 5px; border-radius:999px; border:1px solid transparent; }
 .dashboard-wiring.ready { color: var(--green); background:rgba(69,217,167,.10); border-color:rgba(69,217,167,.22); }
@@ -805,8 +820,18 @@ canvas {
   letter-spacing: 0.12em; text-transform: uppercase;
   animation: badgePulse 2s ease-in-out infinite;
 }
+#serial-plotter-panel {
+  position:absolute; left:18px; bottom:18px; width:340px; height:240px;
+  display:none; flex-direction:column; z-index:120; border-radius:20px;
+  border:1px solid var(--border-strong); background:rgba(7,14,22,.94);
+  box-shadow:var(--shadow-lg); backdrop-filter:blur(16px); overflow:hidden;
+  transform-origin:bottom left; pointer-events:auto; z-index:125;
+}
+#serial-plotter-panel.visible { display:flex; animation:serialPop .28s cubic-bezier(.34,1.56,.64,1) both; }
 .serial-close { color: var(--text-dim); font-size: 15px; cursor: pointer; transition: color 0.15s; }
 .serial-close:hover { color: var(--red); }
+.serial-close-button { border:0; background:transparent; color:var(--text-dim); font-size:15px; line-height:20px; width:24px; height:28px; padding:0; cursor:pointer; }
+.serial-close-button:hover, .serial-close-button:focus-visible { color:var(--red); outline:none; }
 .serial-actions { display:flex; gap:4px; margin-left:auto; margin-right:8px; }
 .serial-action { border:1px solid rgba(94,184,255,.25); background:rgba(94,184,255,.08); color:var(--text-dim); border-radius:6px; padding:3px 6px; font-size:9px; cursor:pointer; }
 .serial-action:hover { color:var(--text); background:rgba(94,184,255,.16); }
@@ -814,6 +839,14 @@ canvas {
   flex: 1; padding: 12px 14px; overflow-y: auto;
   font-size: 10px; line-height: 1.6; color: var(--green); font-family: var(--font-mono);
 }
+#serial-plotter { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin:10px 12px; padding:8px; color:var(--text-dim); border:1px solid rgba(94,184,255,.18); border-radius:8px; overflow:hidden; background:rgba(4,10,16,.28); }
+.plotter-meta { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; font:9px var(--font-mono); }
+.plotter-nav { width:20px; height:20px; padding:0; border:1px solid rgba(94,184,255,.2); border-radius:5px; background:rgba(94,184,255,.08); color:var(--accent); font-size:16px; line-height:16px; cursor:pointer; }
+.plotter-nav:hover, .plotter-nav:focus-visible { background:rgba(94,184,255,.18); outline:none; }
+#plotter-label { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#plotter-value { color:var(--green); font-weight:700; }
+.plotter-chart { position:relative; flex:1 1 auto; min-height:0; overflow:hidden !important; border:1px solid rgba(255,255,255,.08); border-radius:5px; clip-path:inset(0 round 5px); }
+#serial-plotter-canvas { display:block; width:100%; height:100%; min-height:0; max-width:100%; max-height:100%; overflow:hidden; box-sizing:border-box; clip-path:inset(0); }
 #serial-input-row {
   display: flex; border-top: 1px solid var(--border); background: rgba(9,18,28,0.9);
 }
@@ -1494,6 +1527,7 @@ canvas {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     height: min(36vh, 260px);
   }
+  #serial-plotter-panel { left:12px; right:12px; width:auto; bottom:calc(82px + env(safe-area-inset-bottom, 0px)); height:min(36vh,260px); }
   #component-dashboard { right: 10px; top: 10px; width: 205px; }
   #component-dashboard.mobile-visible { display:block; }
   #menu-file, #menu-lessons, #menu-more {

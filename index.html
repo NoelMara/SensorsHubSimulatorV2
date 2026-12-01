@@ -55,13 +55,9 @@
   <button class="btn green" id="btn-run" onclick="toggleRun()" title="Run / Stop simulation">
     <span id="btn-run-icon">▶</span><span class="btn-label" id="btn-run-label">Run</span>
   </button>
-  <button class="btn icon-only" onclick="toggleSerial()" title="Serial monitor">
-    <span>⌨</span><span class="btn-label">Serial</span>
+  <button class="btn icon-only" data-menu onclick="toggleMenu('menu-serial', this)" title="Serial monitor and plotter">
+    <span>⌨</span><span class="btn-label">Serial ▾</span>
   </button>
-  <button class="btn icon-only" id="btn-toggle-code" onclick="toggleCodePanel()" title="Toggle editor">
-    <span>{ }</span><span class="btn-label">Editor</span>
-  </button>
-
   <div class="toolbar-sep"></div>
 
   <button class="btn" data-menu onclick="toggleMenu('menu-file', this)" title="Save / Load project">
@@ -73,8 +69,8 @@
   <button class="btn" id="btn-speed" data-menu onclick="toggleMenu('menu-speed', this)" title="Simulation speed">
     <span class="speed-icon">◷</span><span class="btn-label">Speed ▾ N</span>
   </button>
-  <button class="btn icon-only" data-menu onclick="toggleMenu('menu-more', this)" title="More actions">
-    <span>⋯</span>
+  <button class="btn" data-menu onclick="toggleMenu('menu-more', this)" title="More actions">
+    <span>⋯</span><span class="btn-label">More ▾</span>
   </button>
   <input id="project-file-input" type="file" accept=".json,application/json" hidden onchange="loadProjectFile(this.files[0]); this.value=''">
 
@@ -89,8 +85,14 @@
 
 <!-- Dropdown menus (outside #toolbar so its overflow/transform can't clip them) -->
 <div class="menu-pop" id="menu-file">
+  <div class="menu-section-title">Project files</div>
   <button class="menu-item" onclick="closeMenus(); saveProjectFile()">💾 Save project</button>
   <button class="menu-item" onclick="closeMenus(); document.getElementById('project-file-input').click()">📂 Load project</button>
+</div>
+<div class="menu-pop" id="menu-serial">
+  <div class="menu-section-title">Serial tools</div>
+  <button class="menu-item" onclick="closeMenus(); openSerialMonitor()">⌨ Monitor</button>
+  <button class="menu-item" onclick="closeMenus(); openSerialPlotter()">▥ Plotter</button>
 </div>
 <div class="menu-pop" id="menu-lessons">
   <div class="lesson-board-switch" role="group" aria-label="Choose lesson board">
@@ -121,17 +123,20 @@
   </div>
 </div>
 <div class="menu-pop" id="menu-more">
-  <button class="menu-item" id="btn-sound" onclick="toggleSound(); closeMenus()" title="Toggle buzzer sound"><span class="sound-icon">🔇</span> <span class="sound-label">Sound Off</span></button>
-  <button class="menu-item" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-pressed="true">◈ Show component state</button>
-  <button class="menu-item" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true">⟂ Hide wire controls</button>
-  <button class="menu-item" id="btn-reset-wire" onclick="closeMenus(); resetSelectedWireRoute()">↻ Reset selected wire</button>
-  <button class="menu-item" onclick="closeMenus(); resetAllWireRoutes()">↻ Reset all wire routes</button>
-  <label class="menu-item" for="wire-color-picker">◉ Wire color <input id="wire-color-picker" type="color" value="#7aa2f7" onchange="setSelectedWireColor(this.value); closeMenus()" style="float:right;width:28px;height:20px;padding:0;border:0;background:transparent"></label>
-  <button class="menu-item" onclick="closeMenus(); resetSelectedWireColor()">↺ Reset wire color</button>
-  <button class="menu-item" onclick="closeMenus(); checkCircuit()">✓ Check circuit</button>
-  <button class="menu-item danger" onclick="closeMenus(); clearAll()">🗑 Clear all</button>
+  <div class="menu-section-title">Quick access</div>
+  <button class="menu-item" id="btn-toggle-code" onclick="closeMenus(); toggleCodePanel()" title="Open or hide the code editor">{ } Editor <span class="menu-item-help">Write code</span></button>
+  <button class="menu-item" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-pressed="true" title="Show hardware readings and code variables">◈ Show component state <span class="menu-item-help">See values</span></button>
+  <button class="menu-item" id="btn-sound" onclick="toggleSound(); closeMenus()" title="Toggle buzzer audio"><span class="sound-icon">🔇</span> <span class="sound-label">Sound Off</span> <span class="menu-item-help">Buzzer audio</span></button>
+  <div class="menu-section-title">Wiring tools</div>
+  <button class="menu-item" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true" title="Show or hide wire handles">⟂ Hide wire controls</button>
+  <button class="menu-item" id="btn-reset-wire" onclick="closeMenus(); resetSelectedWireRoute()" title="Restore the selected wire's automatic route">↻ Reset selected wire</button>
+  <button class="menu-item" onclick="closeMenus(); resetAllWireRoutes()" title="Restore all automatic wire routes">↻ Reset all wire routes</button>
+  <div class="menu-section-title">Checks &amp; cleanup</div>
+  <button class="menu-item" onclick="closeMenus(); checkCircuit()" title="Find wiring and circuit safety problems">✓ Validate circuit</button>
+  <button class="menu-item danger" onclick="closeMenus(); clearAll()" title="Remove all components and wires">🗑 Clear all</button>
 </div>
 <div class="menu-pop" id="menu-speed">
+  <div class="menu-section-title">Simulation speed</div>
   <button class="menu-item speed-option" data-speed="slow" onclick="setSimulationSpeed('slow'); closeMenus()">◷ Slow</button>
   <button class="menu-item speed-option active" data-speed="normal" onclick="setSimulationSpeed('normal'); closeMenus()">◷ Normal</button>
   <button class="menu-item speed-option" data-speed="fast" onclick="setSimulationSpeed('fast'); closeMenus()">◷ Fast</button>
@@ -203,6 +208,15 @@
         <div id="comp-tooltip"></div>
         <div id="zoom-badge">100%</div>
         <div id="connection-toast" class="connection-toast hidden"></div>
+        <section id="selected-wire-panel" hidden aria-live="polite">
+          <div class="selected-wire-title">SELECTED WIRE <button type="button" onclick="clearSelectedWire()" aria-label="Clear selected wire">✕</button></div>
+          <div id="selected-wire-label">No wire selected</div>
+          <div class="selected-wire-actions">
+            <label title="Change selected wire color"><span id="selected-wire-swatch"></span><input id="wire-color-picker" type="color" value="#7aa2f7" oninput="setSelectedWireColor(this.value)" onchange="setSelectedWireColor(this.value)"> Color</label>
+            <button type="button" onclick="resetSelectedWireColor()">Reset color</button>
+            <button type="button" onclick="resetSelectedWireRoute()">Reset route</button>
+          </div>
+        </section>
 
         <section id="component-dashboard" aria-live="polite">
           <div class="dashboard-header">
@@ -235,6 +249,18 @@
                    placeholder="Type /clear or sketch input..."
                    onkeypress="if(event.key==='Enter')sendSerial()">
             <button id="serial-send" onclick="sendSerial()">SEND</button>
+          </div>
+        </div>
+
+        <div id="serial-plotter-panel">
+          <div class="serial-header">
+            <span class="serial-title">SENSORS:HUB PLOTTER</span>
+            <span class="serial-actions"><button class="serial-action" onclick="clearSerialPlotter()">CLEAR</button></span>
+            <button class="serial-close-button" type="button" aria-label="Close plotter" onclick="toggleSerialPlotter()">✕</button>
+          </div>
+          <div id="serial-plotter">
+            <div class="plotter-meta"><button class="plotter-nav" id="plotter-prev" type="button" aria-label="Previous plot series" onclick="cycleSerialPlotSeries(-1)" hidden>‹</button><span id="plotter-label">Waiting for numeric output</span><span id="plotter-value">—</span><button class="plotter-nav" id="plotter-next" type="button" aria-label="Next plot series" onclick="cycleSerialPlotSeries(1)" hidden>›</button></div>
+            <div class="plotter-chart"><canvas id="serial-plotter-canvas" aria-label="Live serial plot"></canvas></div>
           </div>
         </div>
 
@@ -1269,6 +1295,27 @@ function toggleComponentDashboard() {
 /* ============================================================
    STATUS TYPEWRITER
    ============================================================ */
+function clearSelectedWire() {
+  if (typeof selectedWire !== 'undefined') selectedWire = null;
+  if (typeof draw === 'function') draw();
+}
+
+setInterval(function() {
+  var panel = document.getElementById('selected-wire-panel');
+  if (!panel) return;
+  var wire = typeof selectedWire !== 'undefined' && selectedWire && typeof wires !== 'undefined' && wires.indexOf(selectedWire) !== -1 ? selectedWire : null;
+  panel.hidden = !wire;
+  if (!wire) return;
+  var p1 = typeof findPinById === 'function' ? findPinById(wire.pin1Id) : null;
+  var p2 = typeof findPinById === 'function' ? findPinById(wire.pin2Id) : null;
+  var color = wire.color || (typeof getDefaultWireColor === 'function' ? getDefaultWireColor(wire) : '#7aa2f7');
+  var label = document.getElementById('selected-wire-label');
+  var picker = document.getElementById('wire-color-picker');
+  var swatch = document.getElementById('selected-wire-swatch');
+  if (label) label.textContent = (p1 && p1.name ? p1.name : wire.pin1Id) + ' → ' + (p2 && p2.name ? p2.name : wire.pin2Id);
+  if (picker && picker.value !== color) picker.value = color;
+  if (swatch) swatch.style.background = color;
+}, 250);
 (function() {
   var el = document.getElementById('status');
   if (!el) return;

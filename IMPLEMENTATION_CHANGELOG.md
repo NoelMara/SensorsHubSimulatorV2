@@ -675,6 +675,27 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Made either dashboard arrow switch between the two views and added a short reduced-motion-aware transition.
 - Simplified the dashboard header to one toggle arrow because only two views are available.
 - Fixed boolean negation assignments such as `ledOn = !ledOn` so Code Variables shows the evaluated `true`/`false` value instead of the literal expression.
+- Added a compact Serial Monitor/Plotter tab switch with a 120-point rolling numeric graph.
+- Added a separate top-toolbar Plotter button, removed the crowded in-panel tabs, and contained the graph in a padded plot box with a thinner line.
+- Tightened Plotter canvas sizing and clipped the graph to an inner safe boundary so the line cannot spill outside its box.
+- Made the Serial and Plotter toolbar buttons deterministic: each opens the panel in its own view instead of only toggling visibility.
+- Separated Plotter into its own independent panel with its own close and clear controls, so it no longer changes the Serial Monitor panel.
+- Added a dedicated clipped chart viewport and raised Plotter overlay stacking so its graph and close button remain inside and clickable.
+- Replaced the Plotter text close control with a real button and applied strict canvas/container clipping.
+- Extended Plotter parsing to keep separate colored series for labeled values such as DHT22 Temperature and Humidity.
+- Added dynamic previous/next arrows for selecting one detected Plotter series at a time, including multiple labeled values on a single line such as joystick X/Y output.
+- Preserved the selected Plotter series label when a new simulation run clears and rebuilds the serial data.
+- Hide Plotter series arrows until at least two labeled series are available.
+- Made the Serial and Plotter toolbar buttons independently toggle their own panels open or closed.
+- Combined Serial Monitor and Plotter into one toolbar Serial menu with separate Monitor and Plotter choices.
+- Moved the Editor toggle into the More menu and gave the More toolbar control a clear label.
+- Grouped More actions into Primary, Wiring, and Project sections, with short purpose hints and hover descriptions for beginners.
+- Simplified More section names to Quick access, Wiring tools, and Checks & cleanup, removed the different primary background, and renamed Check circuit to Validate circuit.
+- Distinguished wire color controls from route reset actions with clearer labels and color-specific styling.
+- Added a separate Wire appearance section so color actions are not confused with wire route resets.
+- Matched the wire color rows to the standard menu-item styling for a consistent appearance.
+- Added consistent section headings to the File, Serial, and Speed menus.
+- Moved wire color actions from More into a contextual Selected wire card showing the active wire endpoints and controls.
 
 ### Browser test
 
