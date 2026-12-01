@@ -21,6 +21,7 @@ let isDelayActive = false;
 let delayAdvance = 1;
 let delayPhase = 'loop';
 let serialLineBuffer = '';
+var lastRuntimeSourceLine = null;
 let serialRxBuffer = [];
 let runtimeMode = 'ino';
 let microPythonRuntime = null;
@@ -28,6 +29,10 @@ let simulatorTryCatchDepth = 0;
 let runtimeTryStack = [];
 let nextRuntimeTryId = 1;
 let runtimeWhileFrames = {};
+let runtimeForFrames = {};
+let forExecutionStopped = false;
+let whileContinuationPending = false;
+let whileExecutionStopped = false;
 let lastExceptionType = '';
 let lastExceptionMessage = '';
 let activeSwitchFrame = null;
@@ -1442,7 +1447,9 @@ function handleRuntimeError(err) {
     stopCode();
   }
 
-  if (typeof showRuntimeError === 'function') {
+  if (Number.isInteger(lastRuntimeSourceLine) && typeof showCodeError === 'function') {
+    showCodeError(lastRuntimeSourceLine + 1, msg);
+  } else if (typeof showRuntimeError === 'function') {
     showRuntimeError(msg);
   } else if (typeof showConnAlert === 'function') {
     showConnAlert(msg);
@@ -1662,9 +1669,15 @@ function updateStructuredExecutionHighlight(sourceLines, index, phase, preferred
   const target = String(sourceLines[index] || '').trim();
   if (!target) return;
 
-  let fullIndex = Number.isInteger(preferredIndex)
-    ? preferredIndex
-    : fullLines.indexOf(sourceLines[index]);
+  // `preferredIndex` is already an editor/source line when it comes from a
+  // nested block's sourceIndices. Do not treat it as an index in the
+  // transformed loop array and map it a second time.
+  if (Number.isInteger(preferredIndex)) {
+    updateExecutionHighlight(preferredIndex);
+    return;
+  }
+
+  let fullIndex = fullLines.indexOf(sourceLines[index]);
   if (fullIndex < 0) {
     fullIndex = fullLines.findIndex(function(line, candidate) {
       return candidate >= (phase === 'setup' ? currentSetupLineIndex : currentLineIndex) &&
@@ -1701,45 +1714,64 @@ function executeStructuredLinesFrom(sourceLines, phase, startIdx, blockPath, sou
 
       if (/^try\s*\{?\s*$/.test(l)) {
         const consumed = handleTryBlock(i, sourceLines, phase, blockPath, sourceIndices);
+        if (consumed < 0) {
+          if (forExecutionStopped) return { nextIdx: i, stopped: true };
+          return { nextIdx: i, delayed: true };
+        }
         if (consumed > 0) {
-          if (isDelayActive) return { nextIdx: i, delayed: true };
+          if (isDelayActive) return { nextIdx: i + consumed, delayed: true };
           i += consumed;
+          if (maxSteps && maxSteps <= 1) return { nextIdx: i };
           continue;
         }
       }
 
       if (/^for\s*\(/.test(l)) {
        const consumed = handleForBlock(i, sourceLines, phase, blockPath, sourceIndices);
+        if (consumed < 0) {
+          if (forExecutionStopped) return { nextIdx: i, stopped: true };
+          return { nextIdx: i, delayed: true };
+        }
         if (consumed > 0) {
-          if (isDelayActive) return { nextIdx: i, delayed: true };
+          if (isDelayActive) return { nextIdx: i + consumed, delayed: true };
           i += consumed;
+          if (maxSteps && maxSteps <= 1) return { nextIdx: i };
           continue;
         }
       }
 
       if (/^while\s*\(/.test(l)) {
         const consumed = handleWhileBlock(i, sourceLines, phase, blockPath, sourceIndices);
+        if (consumed < 0) {
+          if (whileExecutionStopped) return { nextIdx: i, stopped: true };
+          return { nextIdx: i, delayed: true };
+        }
         if (consumed > 0) {
-          if (isDelayActive) return { nextIdx: i, delayed: true };
+          if (isDelayActive) return { nextIdx: i + consumed, delayed: true };
           i += consumed;
+          if (maxSteps && maxSteps <= 1) return { nextIdx: i };
           continue;
         }
       }
 
       if (/^if\s*\(/.test(l)) {
         const consumed = handleIfBlock(i, sourceLines, phase, blockPath, sourceIndices);
+        if (consumed < 0) return { nextIdx: i, stopped: true };
         if (consumed > 0) {
-          if (isDelayActive) return { nextIdx: i, delayed: true };
+          if (isDelayActive) return { nextIdx: i + consumed, delayed: true };
           i += consumed;
+          if (maxSteps && maxSteps <= 1) return { nextIdx: i };
           continue;
         }
       }
 
       if (/^switch\s*\(/.test(l)) {
         const consumed = handleSwitchBlock(i, sourceLines, phase, blockPath, sourceIndices);
+        if (consumed < 0) return { nextIdx: i, stopped: true };
         if (consumed > 0) {
-          if (isDelayActive) return { nextIdx: i, delayed: true };
+          if (isDelayActive) return { nextIdx: i + consumed, delayed: true };
           i += consumed;
+          if (maxSteps && maxSteps <= 1) return { nextIdx: i };
           continue;
         }
       }
@@ -1809,8 +1841,11 @@ function handleIfBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) {
     while (i < sourceLines.length) {
       const bl = String(sourceLines[i] || '').trim();
 
+      const nestedElseAfterClose = depth === 0 &&
+        String(sourceLines[i - 1] || '').trim() === '}' &&
+        (/^else\s*(\{|$)/.test(bl) || /^else\s+if\s*\(/.test(bl));
       if (
-        depth === 0 &&
+        depth === 0 && !nestedElseAfterClose &&
         (
           /^}\s*else\s+if\s*\(/.test(bl) ||
           /^else\s+if\s*\(/.test(bl) ||
@@ -1827,11 +1862,15 @@ function handleIfBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) {
         break;
       }
 
+      const depthBeforeLine = depth;
       const opens = (bl.match(/\{/g) || []).length;
       const closes = (bl.match(/\}/g) || []).length;
       depth += opens - closes;
 
-      if (bl !== '{' && bl !== '}') {
+      // Preserve closing braces for nested blocks so handleIfBlock can see
+      // where an inner if/else branch ends. The outer block's final brace is
+      // still consumed by the boundary check above.
+      if (bl !== '{' && (bl !== '}' || depthBeforeLine > 0)) {
         bodyLines.push(bl);
         bodyIndices.push(resolveSourceLine(sourceIndices, phase, i));
       }
@@ -1844,9 +1883,13 @@ function handleIfBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) {
 
     if (shouldRun) {
       executed = true;
-      executeStructuredLines(bodyLines, phase, path, bodyIndices);
+      const branchResult = executeStructuredLines(bodyLines, phase, path, bodyIndices);
+      if (branchResult && branchResult.stopped) return -1;
       if (isDelayActive) {
-        delayAdvance = i - startIdx;
+        // A nested structured block (for/while/try) may already have set
+        // the continuation distance. Do not replace it with the outer if
+        // distance or the same inner sample can execute repeatedly.
+        if (delayAdvance === 1) delayAdvance = i - startIdx;
         delayPhase = phase;
         return i - startIdx;
       }
@@ -1922,7 +1965,8 @@ function handleSwitchBlock(startIdx, sourceLines, phase, blockPath, sourceIndice
         updateStatus('Unsupported statement');
         return block.nextIdx - startIdx;
       }
-      executeStructuredLines(body, phase, (blockPath || '') + '/switch' + startIdx, bodyIndices);
+      const nestedResult = executeStructuredLines(body, phase, (blockPath || '') + '/switch' + startIdx, bodyIndices);
+      if (nestedResult && nestedResult.stopped) return -1;
       activeSwitchFrame = null;
       return block.nextIdx - startIdx;
     }
@@ -1936,6 +1980,7 @@ function handleSwitchBlock(startIdx, sourceLines, phase, blockPath, sourceIndice
       bodyIndices,
       1
     );
+    if (result && result.stopped) return -1;
     activeSwitchFrame.next = result.nextIdx;
     if (isDelayActive) {
       delayAdvance = 0;
@@ -1973,6 +2018,12 @@ function collectStructuredBlockBody(sourceLines, headerIdx, sourceIndices, phase
 
     if (depth === 0 && isCatchStartLine(bl)) break;
 
+    // An else on the line after an inner if's closing brace belongs to that
+    // nested block, not to the outer loop being collected.
+    var nestedElseAfterClose = depth === 0 &&
+      String(sourceLines[i - 1] || '').trim() === '}' &&
+      (/^else\s*(\{|$)/.test(bl) || /^else\s+if\s*\(/.test(bl));
+
     if (depth === 0 && isStandaloneClosingBraceLine(bl)) {
       var nextLine = findNextExecutableLine(sourceLines, i + 1);
       if (nextLine < sourceLines.length && isCatchStartLine(sourceLines[nextLine])) {
@@ -1988,7 +2039,7 @@ function collectStructuredBlockBody(sourceLines, headerIdx, sourceIndices, phase
     var closes = (bl.match(/\}/g) || []).length;
     depth += opens - closes;
 
-    if (bl !== '{' && bl !== '}') {
+    if (bl !== '{' && (bl !== '}' || depth + closes > 0)) {
       bodyLines.push(bl);
       bodyIndices.push(resolveSourceLine(sourceIndices, phase, i));
     }
@@ -2027,13 +2078,15 @@ function handleTryBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) 
 
   try {
     simulatorTryCatchDepth++;
-    executeStructuredLines(tryBlock.bodyLines, phase, path, tryBlock.bodyIndices);
+    const tryResult = executeStructuredLines(tryBlock.bodyLines, phase, path, tryBlock.bodyIndices);
+    if (tryResult && tryResult.stopped) return -1;
   } catch (err) {
     if (!hasCatch || !isCatchableSimulatorError(err)) throw err;
     lastExceptionType = err.name || 'Exception';
     lastExceptionMessage = err.message || '';
     if (hasCatch && catchBlock) {
-      executeStructuredLines(catchLines, phase, path, catchBlock.bodyIndices);
+      const catchResult = executeStructuredLines(catchLines, phase, path, catchBlock.bodyIndices);
+      if (catchResult && catchResult.stopped) return -1;
     }
   } finally {
     simulatorTryCatchDepth--;
@@ -2126,30 +2179,45 @@ function handleWhileBlock(startIdx, sourceLines, phase, blockPath, sourceIndices
   var frameKey = phase + ':' + path;   
   var frame = runtimeWhileFrames[frameKey] || { bodyIdx: 0, iterationCount: 0 };
 
-  while (evalCondition(m[1])) {
-    var result = executeStructuredLinesFrom(block.bodyLines, phase, frame.bodyIdx, path, block.bodyIndices);
-
-    if (isDelayActive) {
-      frame.bodyIdx = result.nextIdx;
-      runtimeWhileFrames[frameKey] = frame;
-      delayAdvance = 0;
-      delayPhase = phase;
-      break;
-    }
-
-    frame.bodyIdx = 0;
-    frame.iterationCount++;
-
-    if (result && result.returned) break;
-
-    if (Date.now() - loopStartTime >= RUNTIME_LOOP_BUDGET_MS) {
-      delete runtimeWhileFrames[frameKey];
-      throw makeSimulatorRuntimeError('while loop exceeded the ' + RUNTIME_LOOP_BUDGET_MS + 'ms safety budget');
-    }
+  whileContinuationPending = false;
+  whileExecutionStopped = false;
+  if (!evalCondition(m[1])) {
+    delete runtimeWhileFrames[frameKey];
+    return block.nextIdx - startIdx;
   }
 
-  if (!isDelayActive) delete runtimeWhileFrames[frameKey];
-  return block.nextIdx - startIdx;
+  var result = executeStructuredLinesFrom(block.bodyLines, phase, frame.bodyIdx, path, block.bodyIndices, 1);
+  if (result && result.stopped) {
+    whileExecutionStopped = true;
+    return -1;
+  }
+
+  if (isDelayActive) {
+    frame.bodyIdx = result.nextIdx;
+    runtimeWhileFrames[frameKey] = frame;
+    delayAdvance = 0;
+    delayPhase = phase;
+    whileContinuationPending = true;
+    return -1;
+  }
+
+  if (result && result.returned) {
+    delete runtimeWhileFrames[frameKey];
+    return block.nextIdx - startIdx;
+  }
+
+  frame.bodyIdx = result.nextIdx;
+  if (frame.bodyIdx >= block.bodyLines.length) {
+    frame.bodyIdx = 0;
+    frame.iterationCount++;
+  }
+  runtimeWhileFrames[frameKey] = frame;
+  if (Date.now() - loopStartTime >= RUNTIME_LOOP_BUDGET_MS) {
+    delete runtimeWhileFrames[frameKey];
+    throw makeSimulatorRuntimeError('while loop exceeded the ' + RUNTIME_LOOP_BUDGET_MS + 'ms safety budget');
+  }
+  whileContinuationPending = true;
+  return -1;
 }
 
 function handleForBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) {
@@ -2157,26 +2225,60 @@ function handleForBlock(startIdx, sourceLines, phase, blockPath, sourceIndices) 
   if (!info) return 0;
   var path = (blockPath || '') + '/for' + startIdx;
   var block = collectStructuredBlockBody(sourceLines, startIdx, sourceIndices, phase);
+  var frameKey = phase + ':' + path;
   var loopStartTime = Date.now();
-  var iterationCount = 0;
+  var frame = runtimeForFrames[frameKey] || {
+    value: info.start,
+    bodyIdx: 0,
+    iterationCount: 0
+  };
+  forExecutionStopped = false;
 
-  for (var value = info.start; isForConditionTrue(value, info.op, info.end); value += info.step) {
-    variables[info.varName] = value;
-    executeStructuredLines(block.bodyLines, phase, path, block.bodyIndices);
-    iterationCount++;
-
-    if (isDelayActive) {
-      delayAdvance = block.nextIdx - startIdx;
-      delayPhase = phase;
-      break;
-    }
-
-    if (Date.now() - loopStartTime >= RUNTIME_LOOP_BUDGET_MS) {
-      throw makeSimulatorRuntimeError('for loop exceeded the ' + RUNTIME_LOOP_BUDGET_MS + 'ms safety budget');
-    }
+  if (!isForConditionTrue(frame.value, info.op, info.end)) {
+    delete runtimeForFrames[frameKey];
+    return block.nextIdx - startIdx;
   }
 
-  return block.nextIdx - startIdx;
+  variables[info.varName] = frame.value;
+  var forResult = executeStructuredLinesFrom(
+    block.bodyLines, phase, frame.bodyIdx, path, block.bodyIndices, 1
+  );
+  if (forResult && forResult.stopped) {
+    forExecutionStopped = true;
+    delete runtimeForFrames[frameKey];
+    return -1;
+  }
+
+  var nextBodyIdx = forResult && Number.isInteger(forResult.nextIdx)
+    ? forResult.nextIdx
+    : frame.bodyIdx + 1;
+
+  // A nested if/else can report the current index when its branch contains
+  // the pause. Never resume a for-loop at the same body index, or delay()
+  // causes the first iteration to repeat forever.
+  if (nextBodyIdx <= frame.bodyIdx) nextBodyIdx = frame.bodyIdx + 1;
+  frame.bodyIdx = nextBodyIdx;
+
+  if (frame.bodyIdx >= block.bodyLines.length) {
+    frame.value += info.step;
+    frame.bodyIdx = 0;
+    frame.iterationCount++;
+  }
+
+  if (isDelayActive) {
+    runtimeForFrames[frameKey] = frame;
+    delayAdvance = 0;
+    delayPhase = phase;
+    return -1;
+  }
+
+  if (Date.now() - loopStartTime >= RUNTIME_LOOP_BUDGET_MS) {
+    delete runtimeForFrames[frameKey];
+    throw makeSimulatorRuntimeError('for loop exceeded the ' + RUNTIME_LOOP_BUDGET_MS + 'ms safety budget');
+  }
+
+  runtimeForFrames[frameKey] = frame;
+  return -1;
 }
 
 function unrollSimpleForBlocks(sourceLines, sourceLineIndices) {
@@ -2197,6 +2299,21 @@ function unrollSimpleForBlocks(sourceLines, sourceLineIndices) {
 
     var block = collectStructuredBlockBody(sourceLines, i);
     var bodySubSource = sourceLineIndices ? sourceLineIndices.slice(i + 1, block.nextIdx - 1) : null;
+
+    // Keep delayed loops structured. Expanding a loop that contains delay()
+    // loses the loop continuation state when tick() resumes after the pause.
+    // The runtime handler can preserve the current iteration and body index.
+    if (block.bodyLines.some(function(line) {
+      return /^delay(?:Microseconds)?\s*\(/i.test(String(line || '').trim());
+    })) {
+      for (var delayedIndex = i; delayedIndex < block.nextIdx; delayedIndex++) {
+        outLines.push(sourceLines[delayedIndex]);
+        if (sourceLineIndices) outSourceLines.push(sourceLineIndices[delayedIndex]);
+      }
+      i = block.nextIdx;
+      continue;
+    }
+
     var unrolledBody = unrollSimpleForBlocks(block.bodyLines, bodySubSource);
     var body = unrolledBody.lines || unrolledBody;
     var bodySrc = unrolledBody.sourceLines || [];
@@ -3434,6 +3551,15 @@ function validateSourceCode(sourceCode, mode) {
   const hasPythonMainLoop = isPython && /^\s*while\s+True\s*:/m.test(source);
 
   if (!source.trim()) return 'Code is empty';
+  if (isPython) {
+    const pythonLines = source.split('\n');
+    for (let lineIndex = 0; lineIndex < pythonLines.length; lineIndex++) {
+      const pythonLine = pythonLines[lineIndex].replace(/\s+#.*$/, '').trim();
+      if (/\)\s*(?:[A-Za-z_]\w*|\d+(?:\.\d+)?)\s*$/.test(pythonLine)) {
+        return 'Invalid trailing text (line ' + (lineIndex + 1) + ')';
+      }
+    }
+  }
   if (isPython && (!hasSetup && !hasLoop || hasPythonMainLoop)) return '';
   if (!hasSetup && !hasLoop) return 'Missing setup and loop';
   if (!hasSetup) return 'Missing setup';
@@ -3480,6 +3606,14 @@ function validateSourceCode(sourceCode, mode) {
         }
       }
       const trimmed = codeLine.trim();
+      // Catch accidental text after a complete Arduino statement, such as
+      // `Serial.println("No motion");s` or `Serial.println("No motion");123`,
+      // before runtime branch selection.
+      // This must happen during validation so an untouched if/else branch is
+      // not allowed to hide a malformed statement until later.
+      if (/;\s*(?:[A-Za-z_]\w*|\d+(?:\.\d+)?)\s*$/.test(trimmed) && !/^for\s*\(/.test(trimmed)) {
+        return 'Invalid trailing text (line ' + (lineIndex + 1) + ')';
+      }
       if (/^void\s+(setup|loop)\s*\([^)]*\)\s*\{.+\}\s*$/.test(trimmed)) {
         return 'Put each statement on its own line (line ' + (lineIndex + 1) + ')';
       }
@@ -3562,6 +3696,7 @@ function findBraceIssue(source) {
 
 function runCode() {
   if (running) stopCode();
+  if (typeof clearCodeError === 'function') clearCodeError();
   activeSwitchFrame = null;
   clearSerialOutput();
 
@@ -3654,6 +3789,10 @@ function runCode() {
   serialLineBuffer = '';
   serialRxBuffer = [];
   runtimeTryStack = [];
+  runtimeForFrames = {};
+  forExecutionStopped = false;
+  whileContinuationPending = false;
+  whileExecutionStopped = false;
   simulatorTryCatchDepth = 0;
   nextRuntimeTryId = 1;
   lastExceptionType = '';
@@ -3790,7 +3929,7 @@ function runCode() {
     if (slMatch) {
       sourceLine = parseInt(slMatch[1], 10);
     } else if (runtimeMode === 'py') {
-      sourceLine = null;
+      sourceLine = i;
     }
 
     if (inSetup) {
@@ -3983,6 +4122,10 @@ function tick() {
 
       if (/^try\s*\{?\s*$/.test(l)) {
         const consumed = handleTryBlock(currentSetupLineIndex, setupLines, 'setup', 'root', setupSourceLines);
+        if (consumed < 0) {
+          if (forExecutionStopped) stopCode();
+          return;
+        }
         if (consumed > 0) {
           if (!isDelayActive) currentSetupLineIndex += consumed;
           if (typeof draw === 'function') draw();
@@ -3992,6 +4135,7 @@ function tick() {
 
       if (/^for\s*\(/.test(l)) {
         const consumed = handleForBlock(currentSetupLineIndex, setupLines, 'setup', 'root', setupSourceLines);
+        if (consumed < 0) { stopCode(); return; }
         if (consumed > 0) {
           if (!isDelayActive) currentSetupLineIndex += consumed;
           if (typeof draw === 'function') draw();
@@ -4001,6 +4145,10 @@ function tick() {
 
       if (/^while\s*\(/.test(l)) {
         const consumed = handleWhileBlock(currentSetupLineIndex, setupLines, 'setup', 'root', setupSourceLines);
+        if (consumed < 0) {
+          if (whileExecutionStopped) stopCode();
+          return;
+        }
         if (consumed > 0) {
           if (!isDelayActive) currentSetupLineIndex += consumed;
           if (typeof draw === 'function') draw();
@@ -4010,6 +4158,10 @@ function tick() {
 
       if (/^if\s*\(/.test(l)) {
          const consumed = handleIfBlock(currentSetupLineIndex, setupLines, 'setup', 'root', setupSourceLines);
+        if (consumed < 0) {
+          stopCode();
+          return;
+        }
         if (consumed > 0) {
           if (!isDelayActive) currentSetupLineIndex += consumed;
           if (typeof draw === 'function') draw();
@@ -4019,6 +4171,7 @@ function tick() {
 
       if (/^switch\s*\(/.test(l)) {
         const consumed = handleSwitchBlock(currentSetupLineIndex, setupLines, 'setup', 'root', setupSourceLines);
+        if (consumed < 0) { stopCode(); return; }
         if (consumed === -1) return;
         if (consumed > 0) {
           if (!isDelayActive) currentSetupLineIndex += consumed;
@@ -4060,6 +4213,10 @@ function tick() {
 
     if (/^try\s*\{?\s*$/.test(l)) {
     const consumed = handleTryBlock(currentLineIndex, loopLines, 'loop', 'root', loopSourceLines);
+      if (consumed < 0) {
+        if (forExecutionStopped) stopCode();
+        return;
+      }
       if (consumed > 0) {
         if (!isDelayActive) currentLineIndex += consumed;
         if (typeof draw === 'function') draw();
@@ -4069,6 +4226,10 @@ function tick() {
 
     if (/^for\s*\(/.test(l)) {
       const consumed = handleForBlock(currentLineIndex, loopLines, 'loop', 'root', loopSourceLines);
+      if (consumed < 0) {
+        if (forExecutionStopped) stopCode();
+        return;
+      }
       if (consumed > 0) {
         if (!isDelayActive) currentLineIndex += consumed;
         if (typeof draw === 'function') draw();
@@ -4078,6 +4239,10 @@ function tick() {
 
     if (/^while\s*\(/.test(l)) {
        const consumed = handleWhileBlock(currentLineIndex, loopLines, 'loop', 'root', loopSourceLines);
+      if (consumed < 0) {
+        if (whileExecutionStopped) stopCode();
+        return;
+      }
       if (consumed > 0) {
         if (!isDelayActive) currentLineIndex += consumed;
         if (typeof draw === 'function') draw();
@@ -4087,6 +4252,10 @@ function tick() {
 
     if (/^if\s*\(/.test(l)) {
      const consumed = handleIfBlock(currentLineIndex, loopLines, 'loop', 'root', loopSourceLines);
+      if (consumed < 0) {
+        stopCode();
+        return;
+      }
       if (consumed > 0) {
         if (!isDelayActive) currentLineIndex += consumed;
         if (typeof draw === 'function') draw();
@@ -4096,6 +4265,7 @@ function tick() {
 
     if (/^switch\s*\(/.test(l)) {
       const consumed = handleSwitchBlock(currentLineIndex, loopLines, 'loop', 'root', loopSourceLines);
+      if (consumed < 0) { stopCode(); return; }
       if (consumed === -1) return;
       if (consumed > 0) {
         if (!isDelayActive) currentLineIndex += consumed;
@@ -4126,6 +4296,10 @@ function tick() {
 
 function stopCode() {
   running = false;
+  runtimeForFrames = {};
+  forExecutionStopped = false;
+  whileContinuationPending = false;
+  whileExecutionStopped = false;
   activeSwitchFrame = null;
   if (executionInterval) {
     clearInterval(executionInterval);
@@ -4133,6 +4307,7 @@ function stopCode() {
   }
   isDelayActive = false;
   if (typeof clearExecutionHighlight === 'function') clearExecutionHighlight();
+  if (typeof clearExecutionTrace === 'function') clearExecutionTrace();
   resetMicroPythonRuntime();
   if (typeof onSimulatorStop === 'function') onSimulatorStop();
 
@@ -4170,6 +4345,16 @@ function stopCode() {
 // ==========================================
 
 function executeLineWithDelay(line, phase, sourceLine) {
+  if (Number.isInteger(sourceLine)) {
+    lastRuntimeSourceLine = sourceLine;
+    if (typeof updateExecutionHighlight === 'function') updateExecutionHighlight(sourceLine);
+    // Slow mode already leaves each simulator tick visible long enough for
+    // the direct marker to be readable. Avoid sending it through the delayed
+    // trace queue, which can replay a stale branch line after a for/else step.
+    if (typeof flashExecutionTrace === 'function' && simulatorSpeedMs !== 180) {
+      flashExecutionTrace(sourceLine);
+    }
+  }
   const l = String(line || '').trim().replace(/;$/, '');
   if (!l || l === '{' || l === '}' || l.startsWith('//')) return true;
 
@@ -4243,7 +4428,7 @@ function executeLineWithDelay(line, phase, sourceLine) {
     return true;
   }
 
-  const pmM = l.match(/^pinMode\s*\(\s*(.+?)\s*,\s*(INPUT|OUTPUT|INPUT_PULLUP)\s*\)$/i);
+  const pmM = l.match(/^pinMode\s*\(\s*(.+?)\s*,\s*(INPUT|OUTPUT|INPUT_PULLUP|INPUT_PULLDOWN)\s*\)$/i);
   if (pmM) {
     const pin = requireResolvedPin(resolvePin(pmM[1]), 'pinMode', pmM[1]);
     setPinModeValue(pin, pmM[2]);
@@ -4549,7 +4734,7 @@ function executeLineWithDelay(line, phase, sourceLine) {
       showCodeError(sourceLine + 1, unsupportedMessage);
     }
   }
-  return true;
+  return false;
 }
 
 // ==========================================

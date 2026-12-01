@@ -106,12 +106,14 @@
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('servo')">↔️ ESP32 Servo Sweep (Arduino)</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('buzzer')">🔔 ESP32 Buzzer Tone (Arduino)</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pir')">🚶 ESP32 PIR Motion Alert (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('button_for_loop')">🔁 ESP32 PIR For Loop Test (Arduino)</button>
   </div>
   <div class="lesson-board-group" data-lesson-group="pico" hidden>
     <div class="lesson-group-title">Raspberry Pi Pico · MicroPython</div>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_blink')">💡 Pico LED Blink (MicroPython)</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_fade')">💡 Pico LED Fade (MicroPython)</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_dht')">🌡️ Pico DHT22 Temperature (MicroPython)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_dht_for_loop')">🔁 Pico DHT22 For Loop Test (MicroPython)</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_button')">🔘 Pico Button Input (MicroPython)</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_oled')">🖥️ Pico OLED Hello World (MicroPython)</button>
   </div>
@@ -573,6 +575,7 @@ function saveProjectFile() {
 
 function applyLoadedMode(mode) {
   if (typeof clearExecutionHighlight === 'function') clearExecutionHighlight();
+  if (typeof clearBranchHighlight === 'function') clearBranchHighlight();
   var isPy = mode === 'py';
   window.fileMode = isPy ? 'py' : 'ino';
   var thumb = document.getElementById('lang-toggle-thumb');
@@ -625,21 +628,84 @@ function loadProjectFile(file) {
   reader.readAsText(file);
 }
 
+var codeErrorLines = {};
+
 function showCodeError(line, message) {
   if (editor && Number.isInteger(line) && line > 0 && line <= editor.lineCount()) {
-    editor.setCursor({ line: line - 1, ch: 0 });
-    editor.scrollIntoView({ line: line - 1, ch: 0 }, 80);
+    var errorLine = line - 1;
+    if (!codeErrorLines[errorLine]) {
+      editor.addLineClass(errorLine, 'background', 'cm-error-line');
+      var marker = document.createElement('span');
+      marker.className = 'cm-error-marker';
+      marker.textContent = '●';
+      marker.title = message || 'Error on this line';
+      editor.setGutterMarker(errorLine, 'CodeMirror-linenumbers', marker);
+      codeErrorLines[errorLine] = true;
+    }
+    editor.setCursor({ line: errorLine, ch: 0 });
+    editor.scrollIntoView({ line: errorLine, ch: 0 }, 80);
     editor.focus();
-    updateStatus('Syntax error line ' + line);
+    updateStatus((message || 'Error') + ' (line ' + line + ')');
   } else {
     updateStatus(message || 'Syntax error');
   }
 }
 
 function clearCodeError() {
+  if (!editor) { codeErrorLines = {}; return; }
+  Object.keys(codeErrorLines).forEach(function(line) {
+    var lineNumber = Number(line);
+    editor.removeLineClass(lineNumber, 'background', 'cm-error-line');
+    editor.setGutterMarker(lineNumber, 'CodeMirror-linenumbers', null);
+  });
+  codeErrorLines = {};
 }
 
 var executionHighlightLine = null;
+var executionTraceLine = null;
+var executionTraceQueue = [];
+var executionTraceTimer = null;
+
+function clearExecutionTrace() {
+  if (executionTraceTimer) clearTimeout(executionTraceTimer);
+  executionTraceTimer = null;
+  executionTraceQueue = [];
+  executionTraceLine = null;
+}
+
+function pumpExecutionTrace() {
+  if (!editor || executionTraceQueue.length === 0) {
+    executionTraceTimer = null;
+    return;
+  }
+  executionTraceLine = executionTraceQueue.shift();
+  updateExecutionHighlight(executionTraceLine);
+  executionTraceTimer = setTimeout(function() {
+    executionTraceTimer = null;
+    pumpExecutionTrace();
+  }, 60);
+}
+
+function flashExecutionTrace(sourceLine) {
+  if (!editor || !Number.isInteger(sourceLine) || sourceLine < 0 || sourceLine >= editor.lineCount()) return;
+
+  // Slow mode has a much longer simulator tick. Do not let a trace queued by
+  // an earlier tick appear after the current branch has already executed.
+  if (typeof simulatorSpeedMs === 'number' && simulatorSpeedMs === 180) {
+    if (executionTraceTimer) clearTimeout(executionTraceTimer);
+    executionTraceTimer = null;
+    executionTraceQueue = [];
+    executionTraceLine = sourceLine;
+    updateExecutionHighlight(sourceLine);
+    return;
+  }
+
+  if (executionTraceQueue[executionTraceQueue.length - 1] !== sourceLine && executionTraceLine !== sourceLine) {
+    executionTraceQueue.push(sourceLine);
+    if (executionTraceQueue.length > 12) executionTraceQueue.shift();
+  }
+  if (!executionTraceTimer) pumpExecutionTrace();
+}
 
 function clearExecutionHighlight() {
   if (!editor) {

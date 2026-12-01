@@ -72,11 +72,24 @@ var STARTER_LESSONS = {
       connectLessonPins(sensor, 'Data', mcu, 'GP4');
     }
   },
+  pico_dht_for_loop: {
+    title: 'Pico DHT22 For Loop Test (MicroPython)',
+    fileMode: 'py',
+    ino: '',
+    py: 'from machine import Pin\nimport dht\nimport time\n\nsensor = dht.DHT22(Pin(4))\n\nfor sample in range(3):\n    sensor.measure()\n    temperature = sensor.temperature()\n    print("Sample", sample + 1)\n\n    if temperature > 25:\n        print("Temperature is warm")\n    else:\n        print("Temperature is normal")\n\n    print("Temperature:", temperature, "C")\n    time.sleep(0.5)\n\nprint("Finished 3 samples")',
+    build: function() {
+      var mcu = placeLessonComponent('pico', 70, 36);
+      var sensor = placeLessonComponent('dht', 360, 170);
+      connectLessonPins(sensor, 'VCC', mcu, '3V3');
+      connectLessonPins(sensor, 'GND', mcu, 'GND_0');
+      connectLessonPins(sensor, 'Data', mcu, 'GP4');
+    }
+  },
   pico_button: {
     title: 'Pico Button Input (MicroPython)',
     fileMode: 'py',
     ino: '',
-    py: 'from machine import Pin\nimport time\n\nbutton = Pin(15, Pin.IN, Pin.PULL_DOWN)\n\nwhile True:\n    if button.value():\n        print("Button pressed")\n    else:\n        print("Button released")\n    time.sleep(0.2)',
+    py: 'from machine import Pin\nimport time\n\nbutton = Pin(15, Pin.IN, Pin.PULL_UP)\n\nwhile True:\n    if not button.value():\n        print("Button pressed")\n    else:\n        print("Button released")\n    time.sleep(0.2)',
     build: function() {
       var mcu = placeLessonComponent('pico', 70, 36);
       var button = placeLessonComponent('button', 360, 190);
@@ -154,6 +167,19 @@ var STARTER_LESSONS = {
     title: 'ESP32 PIR Motion Alert (Arduino)',
     fileMode: 'ino',
     ino: 'const int PIR_PIN = 27;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR_PIN, INPUT);\n}\n\nvoid loop() {\n  if (digitalRead(PIR_PIN) == HIGH) {\n    Serial.println("Motion detected");\n  } else {\n    Serial.println("No motion");\n  }\n  delay(500);\n}',
+    py: '',
+    build: function() {
+      var mcu = placeLessonComponent('esp32', 70, 36);
+      var pir = placeLessonComponent('pir', 360, 170);
+      connectLessonPins(pir, 'OUT', mcu, 'D27');
+      connectLessonPins(pir, 'VCC', mcu, '3V3');
+      connectLessonPins(pir, 'GND', mcu, 'GND');
+    }
+  },
+  button_for_loop: {
+    title: 'ESP32 PIR For Loop Test (Arduino)',
+    fileMode: 'ino',
+    ino: 'const int PIR_PIN = 27;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR_PIN, INPUT);\n}\n\nvoid loop() {\n  for (int sample = 0; sample < 3; sample++) {\n    Serial.print("Sample ");\n    Serial.println(sample + 1);\n\n    if (digitalRead(PIR_PIN) == HIGH) {\n      Serial.println("Motion detected");\n    }\n    else {\n      Serial.println("No motion");\n    }\n\n    delay(500);\n  }\n\n  Serial.println("Finished 3 samples");\n  delay(2000);\n}',
     py: '',
     build: function() {
       var mcu = placeLessonComponent('esp32', 70, 36);

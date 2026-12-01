@@ -2,6 +2,15 @@
 
 This file records all implemented changes, tests, and browser testing instructions.
 
+## Batch 22 — PIR `for` Loop Test Lesson
+
+### Changes
+
+- Added an `ESP32 PIR For Loop Test` starter lesson with the PIR component already placed and wired to GPIO 27.
+- Added ready-to-run code that samples the PIR three times, prints the sample number, reports motion state, and prints `Finished 3 samples`.
+- Added a focused runtime regression test for `for` loop continuation across a simulated delay.
+- Kept `for` loops containing `delay()` in structured runtime execution instead of pre-expanding them, preserving the current iteration when the simulator resumes.
+
 ## Batch 01 — Core Correctness Fixes
 
 **Date:** 2026-11-30
@@ -603,3 +612,57 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 2. Confirm Component State shows **PRESENT**, not an ohm value.
 3. Connect the resistor in series with an LED and confirm the safe circuit works.
 4. Connect an LED directly to GPIO and confirm the warning says to add a resistor without mentioning `200 Ω`.
+
+## Enhancement 10 — Code Error Line Highlighting
+
+**Date:** 2026-12-01
+
+### Changes
+
+- Added a red background highlight to the editor line reported by syntax or runtime errors.
+- Added a red gutter marker beside the error line.
+- The editor now scrolls to and focuses the reported line.
+- Unexpected runtime errors now highlight the last executed source line too.
+- The red error marker stays visible while execution highlighting moves and while the code is edited; a new run clears previous markers before checking the updated code.
+- Multiple reported error lines can now remain marked together instead of replacing the first marker.
+- Unsupported statements now stop the simulation after reporting the first invalid line instead of continuing with misleading output.
+- Restored MicroPython source-line mapping so `if`, `else`, and branch statements receive execution highlighting.
+- Added highlighting for the branch header itself and enabled Arduino `INPUT_PULLDOWN` parsing.
+- Added a branch marker so the selected `if`, `else if`, or `else` remains visible even when its body immediately reaches `delay()` or `time.sleep()`.
+- Updated the branch marker to use the same blue execution style and keep the selected branch visible until the next branch evaluation or simulation stop.
+- Kept the branch marker independent from the moving execution marker so highlighting the body or delay line no longer removes the selected branch highlight.
+- Differentiated the two blue states: the current line is brighter, while the selected branch remains a softer blue with a stronger left edge.
+- Matched the branch marker width to the normal 2px execution marker and changed its color to a subtle purple for clearer distinction.
+- Changed the branch marker to a subtle yellow, keeping blue for the current execution line and making the two states easier to understand.
+- Increased the yellow branch highlight contrast so it remains visible on the dark editor background.
+- Fixed unsupported statements inside executed `if`/`else` branches so they now stop the simulation and show the correct red error marker instead of allowing later lines such as `delay()` to continue.
+- Added pre-run validation for accidental trailing text such as `Serial.println("Motion detected");s`, including when the malformed line is inside a branch that has not been selected yet.
+- Extended that validation to catch trailing numbers such as `Serial.println("Motion detected");123` as well.
+- Added the same pre-run trailing-text validation for Pico MicroPython statements such as `print("Button released")s` and `print("Button released")123`.
+- Propagated execution errors through `switch`, `try/catch`, `while`, and `for` blocks so invalid statements in those structures stop the simulator consistently.
+- Added a short execution trail for fast structured blocks so lines such as `Serial.println()` inside `while` remain visibly highlighted instead of appearing skipped.
+- Anchored execution tracing to the actual statement executor, ensuring fast block highlights use the executed source line rather than only the parser's planned line.
+- Increased the execution-trail contrast so rapidly executed statements are visibly blue instead of appearing unhighlighted.
+- Changed the actual executed-line trail to yellow so it is clearly separate from the blue current-line marker, including fast `while` body statements.
+- Kept the execution trail blue and separated its cleanup from the moving current-line marker; fast `while` statements are no longer cleared when the next line becomes active.
+- Changed the fast execution trail to display one queued line at a time instead of leaving several recently executed lines highlighted simultaneously.
+- Reused the single blue current-line marker for queued steps so the editor no longer shows two blue execution highlights at once.
+- Refactored `while` execution to retain its body position and advance one statement per simulator tick, including delay continuation and error propagation.
+- Fixed nested `for` + `if/else` delay continuation so the outer branch no longer overwrites the inner loop position and repeats the first sensor sample.
+- Temporarily disabled the yellow branch marker during execution-highlight testing so only the single blue marker is visible.
+- Removed the unused yellow branch marker after confirming the single blue execution marker is sufficient.
+- Repeated errors replace the previous marker, and clearing the error removes the highlight.
+- Fixed structured execution highlighting so nested `for`/`if` branches use their original editor line numbers only once; simple `if/else` lines no longer jump to an unrelated line after loop preprocessing.
+- Fixed delayed nested blocks so a `for` loop resumes after the completed `if/else` block instead of reopening its header or executing a stray closing brace.
+- Isolated slow-speed execution tracing so stale queued highlights are cleared without changing normal-speed highlighting.
+- Made a structured `if/else` block consume its own execution step inside a `for` body, so the selected print line remains visible before the following delay line.
+- Changed the ESP32 `for`-loop test lesson from a button input to a PIR motion sensor, including the sensor wiring and `Motion detected`/`No motion` branch output.
+- Corrected the Pico button lesson for its GND wiring by using `PULL_UP` and active-low pressed detection; the existing Pico button lesson remains the `while + if/else` test.
+
+### Browser test
+
+1. Enter code with an unsupported function or invalid syntax.
+2. Press **Run**.
+3. Confirm the editor jumps to the reported line.
+4. Confirm that line has a red background and red gutter marker.
+5. Correct the code and run again; confirm the marker disappears.
