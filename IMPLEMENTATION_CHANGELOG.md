@@ -664,6 +664,8 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Grouped arithmetic arguments generated for MicroPython `print()` calls so sample counters are not split into separate concatenated values.
 - Evaluated grouped arithmetic print arguments so parenthesized values are displayed as numbers instead of literal expression text.
 - Evaluated each separated print argument after expression splitting, completing the fix for `Sample 1`/`Sample 2`/`Sample 3` output.
+- Added Serial Monitor Pause/Resume with buffering, plus a Copy button for the visible serial log; the existing `/clear` command remains supported.
+- Updated Serial Monitor Copy to omit the visual `>` and `<` prompt prefixes from copied text.
 
 ### Browser test
 

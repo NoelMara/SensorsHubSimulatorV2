@@ -798,6 +798,9 @@ canvas {
 }
 .serial-close { color: var(--text-dim); font-size: 15px; cursor: pointer; transition: color 0.15s; }
 .serial-close:hover { color: var(--red); }
+.serial-actions { display:flex; gap:4px; margin-left:auto; margin-right:8px; }
+.serial-action { border:1px solid rgba(94,184,255,.25); background:rgba(94,184,255,.08); color:var(--text-dim); border-radius:6px; padding:3px 6px; font-size:9px; cursor:pointer; }
+.serial-action:hover { color:var(--text); background:rgba(94,184,255,.16); }
 #serial-output {
   flex: 1; padding: 12px 14px; overflow-y: auto;
   font-size: 10px; line-height: 1.6; color: var(--green); font-family: var(--font-mono);

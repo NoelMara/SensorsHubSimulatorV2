@@ -4796,7 +4796,14 @@ function executeLineWithDelay(line, phase, sourceLine) {
 // SERIAL MONITOR
 // ==========================================
 
+var serialOutputPaused = false;
+var pausedSerialMessages = [];
+
 function addSerialMessage(msg, newLine) {
+  if (serialOutputPaused) {
+    pausedSerialMessages.push({ msg: msg, newLine: newLine });
+    return;
+  }
   var out = document.getElementById('serial-output');
   if (!out) return;
 
@@ -4827,6 +4834,33 @@ function clearSerialOutput() {
   var out = document.getElementById('serial-output');
   if (out) out.innerHTML = '';
   serialLineBuffer = '';
+  pausedSerialMessages = [];
+}
+
+function toggleSerialPause() {
+  serialOutputPaused = !serialOutputPaused;
+  var button = document.getElementById('serial-pause');
+  if (button) button.textContent = serialOutputPaused ? 'RESUME' : 'PAUSE';
+  if (!serialOutputPaused) {
+    var queued = pausedSerialMessages.slice();
+    pausedSerialMessages = [];
+    queued.forEach(function(item) { addSerialMessage(item.msg, item.newLine); });
+  }
+}
+
+function copySerialOutput() {
+  var out = document.getElementById('serial-output');
+  if (!out) return;
+  var text = Array.prototype.map.call(out.querySelectorAll('.serial-line'), function(line) {
+    return line.textContent.replace(/^[<>]\s?/, '');
+  }).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      if (typeof updateStatus === 'function') updateStatus('Serial output copied');
+    });
+  } else if (typeof updateStatus === 'function') {
+    updateStatus('Copy is unavailable in this browser');
+  }
 }
 
 function sendSerial() {

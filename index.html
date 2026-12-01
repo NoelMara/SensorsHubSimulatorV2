@@ -222,6 +222,10 @@
         <div id="serial-monitor">
           <div class="serial-header">
             <span class="serial-title">SENSORS:HUB SERIAL</span>
+            <span class="serial-actions">
+              <button class="serial-action" id="serial-pause" onclick="toggleSerialPause()">PAUSE</button>
+              <button class="serial-action" onclick="copySerialOutput()">COPY</button>
+            </span>
             <span class="serial-close" onclick="toggleSerial()">✕</span>
           </div>
           <div id="serial-output"></div>
