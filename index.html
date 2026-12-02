@@ -55,7 +55,7 @@
 
   <div class="toolbar-sep"></div>
 
-  <button class="btn green" id="btn-run" onclick="toggleRun()" title="Run / Stop simulation">
+  <button class="btn" id="btn-run" onclick="toggleRun()" title="Run / Stop simulation">
     <span id="btn-run-icon">▶</span><span class="btn-label" id="btn-run-label">Run</span>
   </button>
   <button class="btn icon-only" data-menu onclick="toggleMenu('menu-serial', this)" title="Serial monitor and plotter">
@@ -1042,7 +1042,6 @@ function syncRunBtn() {
   var btn = document.getElementById('btn-run');
   if (!btn) return;
   var on = typeof running !== 'undefined' && !!running;
-  btn.classList.toggle('green', !on);
   btn.classList.toggle('red', on);
   document.getElementById('btn-run-icon').textContent  = on ? '■' : '▶';
   document.getElementById('btn-run-label').textContent = on ? 'Stop' : 'Run';
