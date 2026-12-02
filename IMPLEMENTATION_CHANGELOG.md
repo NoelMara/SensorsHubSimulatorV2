@@ -721,6 +721,12 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Made the Component Library category buttons glass-like, with a subtle active color for Microcontrollers, Lights, Sensors, Inputs, and Peripherals while leaving the original cards unchanged.
 - Expanded the Serial menu labels from “Monitor” and “Plotter” to “Serial Monitor” and “Serial Plotter,” and updated the Help wording to use the full names consistently.
 - Grouped the Serial Monitor and Serial Plotter Help sections next to each other in the Code tab for easier discovery.
+- Added a consistent eye icon to the Component State More-menu action and separated its label updates so the icon remains visible when the panel is shown or hidden.
+- Shortened the More-menu labels to “Show Comp State” and “Hide Comp State” so the action takes less space while remaining understandable.
+- Made the Component State panel more compact on mobile, with a smaller footprint, shorter list, and larger touch targets for switching between Component State and Code Variables.
+- Replaced the visibility-style Component State icon with a compact live-status dot that is distinct from the Serial Plotter icon and matches the simulator's monochrome toolbar symbols.
+- Equalized the Wire, Move, Delete, and Color tool button widths so the Color palette icon no longer makes that button appear wider than the others.
+- Reduced the mobile tool-button width after review so the icon-only Wire, Move, Delete, and Color controls stay compact instead of stretching across the toolbar.
 
 ### Browser test
 

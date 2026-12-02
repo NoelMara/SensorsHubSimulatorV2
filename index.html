@@ -128,7 +128,7 @@
 <div class="menu-pop" id="menu-more">
   <div class="menu-section-title">Quick access</div>
   <button class="menu-item" id="btn-toggle-code" onclick="closeMenus(); toggleCodePanel()" title="Open or hide the code editor">{ } Editor <span class="menu-item-help">Write code</span></button>
-  <button class="menu-item" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-pressed="true" title="Show hardware readings and code variables">◈ Show component state <span class="menu-item-help">See values</span></button>
+  <button class="menu-item" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-label="Show component state" aria-pressed="true" title="Show hardware readings and code variables"><span class="dashboard-toggle-icon" aria-hidden="true">◉</span><span class="dashboard-toggle-label">Show Comp State</span> <span class="menu-item-help">See values</span></button>
   <button class="menu-item" id="btn-sound" onclick="toggleSound(); closeMenus()" title="Toggle buzzer audio"><span class="sound-icon">🔇</span> <span class="sound-label">Sound Off</span> <span class="menu-item-help">Buzzer audio</span></button>
   <div class="menu-section-title">Wiring tools</div>
   <button class="menu-item" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true" title="Show or hide wire handles">⟂ Hide wire controls</button>
@@ -1226,7 +1226,9 @@ window.addEventListener('resize', function() {
   setTimeout(function() {
     var dashboardButton = document.getElementById('btn-component-dashboard');
     if (dashboardButton) {
-      dashboardButton.textContent = 'Hide component state';
+      var dashboardLabel = dashboardButton.querySelector('.dashboard-toggle-label');
+      if (dashboardLabel) dashboardLabel.textContent = 'Hide Comp State';
+      dashboardButton.setAttribute('aria-label', 'Hide component state');
       dashboardButton.setAttribute('aria-pressed', 'true');
       dashboardButton.setAttribute('aria-expanded', 'true');
     }
@@ -1276,7 +1278,9 @@ function toggleComponentDashboard() {
   panel.classList.toggle('collapsed', !collapsed);
   panel.classList.toggle('mobile-hidden', !collapsed);
   collapsed = !collapsed;
-  button.textContent = collapsed ? '◉ Show component state' : '◉ Hide component state';
+  var dashboardLabel = button.querySelector('.dashboard-toggle-label');
+  if (dashboardLabel) dashboardLabel.textContent = collapsed ? 'Show Comp State' : 'Hide Comp State';
+  button.setAttribute('aria-label', collapsed ? 'Show component state' : 'Hide component state');
   button.setAttribute('aria-pressed', collapsed ? 'false' : 'true');
   button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
 }
@@ -1287,7 +1291,9 @@ function toggleComponentDashboard() {
     var button = document.getElementById('btn-component-dashboard');
     if (panel && button) {
       panel.classList.add('collapsed', 'mobile-hidden');
-      button.textContent = 'Show component state';
+      var dashboardLabel = button.querySelector('.dashboard-toggle-label');
+      if (dashboardLabel) dashboardLabel.textContent = 'Show Comp State';
+      button.setAttribute('aria-label', 'Show component state');
       button.setAttribute('aria-pressed', 'false');
       button.setAttribute('aria-expanded', 'false');
     }
