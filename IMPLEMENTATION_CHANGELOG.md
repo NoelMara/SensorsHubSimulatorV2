@@ -736,6 +736,21 @@ Open **Lessons** and confirm ESP32 lessons appear first. Click **Pico** and conf
 - Added subtle glass styling to the Serial, File, Lessons, Speed, More, Help, Undo, Redo, Run, and tool-group controls.
 - Refined the Run control so its ready state uses neutral glass with a green play accent, while the red glass style appears only when it changes to Stop during an active simulation.
 
+## Enhancement 12 — Simulated ESP32 Wi-Fi Lesson
+
+Date: 2026-12-02
+
+- Added `libraries/WiFi.js` with a local-only ESP32 Wi-Fi model.
+- Added `WiFi.begin()`, `WiFi.status()`, `WiFi.localIP()`, and `WiFi.disconnect()` support.
+- The simulator reports a clearly marked simulated connection and fixed demo IP; it does not use real credentials or internet access.
+- Added the ESP32 Wi-Fi lesson to the Lessons menu with code and an ESP32 board ready to run.
+- Updated the lesson to use the Arduino-style connection wait loop and simulated one connection check before reporting success.
+- Added condition handling for `WiFi.status() != WL_CONNECTED` in the simulator.
+- Fixed Wi-Fi status comparisons so they no longer produce a double-quoted condition warning.
+- Fixed direct `WiFi.localIP()` output so Serial Monitor shows the simulated IP instead of the source expression.
+- Added a visible simulated `Connecting...` message when `WiFi.begin()` starts.
+- Updated the Wi-Fi lesson to define the SSID and password at the top, making the credentials easy to find and edit.
+
 ### Browser test
 
 1. Enter code with an unsupported function or invalid syntax.

@@ -659,6 +659,28 @@ function parseValue(str) {
 
 function parseContent(content) {
   content = resolveSimulatorRuntimeCalls(String(content || '').trim());
+
+  // Evaluate supported library calls used directly in Serial.print/println,
+  // such as `Serial.println(WiFi.localIP())`.
+  if (typeof libraryRegistry !== 'undefined') {
+    var libraryCall = content.match(/^(\w+)\.(\w+)\((.*)\)$/);
+    if (libraryCall) {
+      var libraryInstance = libraryRegistry.getInstance(libraryCall[1]);
+      if (libraryInstance && typeof libraryInstance[libraryCall[2]] === 'function') {
+        var libraryArgs = typeof libraryRegistry._parseArgs === 'function'
+          ? libraryRegistry._parseArgs(libraryCall[3] || '')
+          : [];
+        return String(invokeLibraryMethodCall({
+          instanceName: libraryCall[1],
+          instance: libraryInstance,
+          methodName: libraryCall[2],
+          args: libraryArgs,
+          resultVariable: null
+        }));
+      }
+    }
+  }
+
   content = applySimpleCastExpression(content);
   content = content.replace(/^F\((.+)\)$/, '$1');
   content = expandMathCalls(content);
@@ -1619,6 +1641,16 @@ function evalCondition(cond) {
     }
   }
 
+  // Resolve the Wi-Fi status comparison used by the Arduino-style lesson:
+  // `WiFi.status() != WL_CONNECTED`.
+  if (typeof libraryRegistry !== 'undefined') {
+    cond = cond.replace(/\bWiFi\.status\s*\(\s*\)/g, function() {
+      const wifi = libraryRegistry.getInstance('WiFi');
+      if (!wifi || typeof wifi.status !== 'function') return '"WL_DISCONNECTED"';
+      return JSON.stringify(wifi.status());
+    });
+  }
+
   const drMatch = cond.match(/digitalRead\(([^)]+)\)/i);
   if (drMatch) {
     const pin = resolvePin(drMatch[1]);
@@ -1650,6 +1682,9 @@ function evalCondition(cond) {
     .replace(/\bLOW\b/g, '0')
     .replace(/\btrue\b/g, 'true')
     .replace(/\bfalse\b/g, 'false');
+  // Do not quote the constant when it is already part of a quoted status
+  // value returned by WiFi.status().
+  cond = cond.replace(/(^|[^A-Za-z0-9_"'])WL_CONNECTED\b/g, '$1"WL_CONNECTED"');
   cond = normalizeQuotedLiteralsForEvaluator(cond);
 
   try {
