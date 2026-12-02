@@ -2263,10 +2263,14 @@ function handleWhileBlock(startIdx, sourceLines, phase, blockPath, sourceIndices
   var loopStartTime = Date.now();
   var frameKey = phase + ':' + path;   
   var frame = runtimeWhileFrames[frameKey] || { bodyIdx: 0, iterationCount: 0 };
+  var resumingBody = frame.bodyIdx > 0;
 
   whileContinuationPending = false;
   whileExecutionStopped = false;
-  if (!evalCondition(m[1])) {
+  // A delayed while-body resumes from its saved body index. Do not evaluate
+  // the condition again before that body has finished, because stateful
+  // conditions such as WiFi.status() would consume two checks per iteration.
+  if (!resumingBody && !evalCondition(m[1])) {
     delete runtimeWhileFrames[frameKey];
     return block.nextIdx - startIdx;
   }

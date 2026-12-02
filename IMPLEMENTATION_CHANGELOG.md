@@ -751,6 +751,24 @@ Date: 2026-12-02
 - Added a visible simulated `Connecting...` message when `WiFi.begin()` starts.
 - Updated the Wi-Fi lesson to define the SSID and password at the top, making the credentials easy to find and edit.
 
+## Enhancement 13 — Expanded Simulated ESP32 Wi-Fi Lesson
+
+Date: 2026-12-02
+
+- Removed the temporary physical-device bridge prototype from the simulator workflow.
+- Added simulated `WiFi.mode()` and `WiFi.RSSI()` support.
+- Updated the Wi-Fi lesson to demonstrate station mode, connection status, IP address, and signal strength.
+- The simulated IP remains stable during the same page session, matching a device keeping its local network address.
+- Simulated RSSI is refreshed when `WiFi.begin()` starts each run to represent changing signal strength.
+- Simulated connection startup now takes a random 4–7 status checks before becoming connected.
+
+## Bug fix — Wi-Fi connection retry loop
+
+Date: 2026-12-02
+
+- Fixed delayed `while (WiFi.status() != WL_CONNECTED)` loops so the status condition is not consumed twice while resuming after `delay(500)`.
+- Wi-Fi connection attempts now match the configured 4–7 retry checks instead of appearing shorter than configured.
+
 ### Browser test
 
 1. Enter code with an unsupported function or invalid syntax.

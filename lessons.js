@@ -140,7 +140,7 @@ var STARTER_LESSONS = {
   wifi: {
     title: 'ESP32 Wi-Fi Simulation (Arduino)',
     fileMode: 'ino',
-    ino: '#include <WiFi.h>\n\n#define WIFI_SSID "SensorsHub-Demo"\n#define WIFI_PASSWORD "demo-password"\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);\n\n  while (WiFi.status() != WL_CONNECTED) {\n    delay(500);\n    Serial.println("Connecting...");\n  }\n\n  Serial.println("Wi-Fi connected!");\n  Serial.print("IP address: ");\n  Serial.println(WiFi.localIP());\n}\n\nvoid loop() {\n  delay(1000);\n}',
+    ino: '#include <WiFi.h>\n\n#define WIFI_SSID "SensorsHub-Demo"\n#define WIFI_PASSWORD "demo-password"\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);\n\n  while (WiFi.status() != WL_CONNECTED) {\n    delay(500);\n    Serial.println("Connecting...");\n  }\n\n  Serial.println("Wi-Fi connected!");\n  Serial.print("IP address: ");\n  Serial.println(WiFi.localIP());\n  Serial.print("RSSI: ");\n  Serial.println(WiFi.RSSI());\n}\n\nvoid loop() {\n  delay(1000);\n}',
     py: '',
     build: function() {
       placeLessonComponent('esp32', 190, 150);

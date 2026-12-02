@@ -1,17 +1,23 @@
 // Simulated ESP32 Wi-Fi library.
 // This models local connection state only; it never uses real credentials or internet access.
+var simulatedWifiIp = '192.168.4.' + (Math.floor(Math.random() * 180) + 20);
+
 class WiFiLibrary {
   constructor() {
     this.connected = false;
     this.network = '';
-    this.ip = '192.168.4.2';
+    this.ip = simulatedWifiIp;
     this.pendingChecks = 0;
+    this.signal = 0;
+    this.connectionMode = 'WIFI_STA';
   }
 
   begin(ssid, password) {
     this.network = String(ssid || 'SensorsHub-Demo');
+    this.signal = -(45 + Math.floor(Math.random() * 31));
     this.connected = false;
-    this.pendingChecks = 1;
+    // Simulate a short, variable connection delay instead of always taking one check.
+    this.pendingChecks = Math.floor(Math.random() * 4) + 4;
     if (typeof serialWrite === 'function') serialWrite('Connecting...', true);
     return 'WL_CONNECTED';
   }
@@ -28,6 +34,15 @@ class WiFiLibrary {
       }
     }
     return this.connected ? 'WL_CONNECTED' : 'WL_DISCONNECTED';
+  }
+
+  mode(value) {
+    this.connectionMode = String(value || 'WIFI_STA');
+    return this.connectionMode;
+  }
+
+  RSSI() {
+    return this.connected ? this.signal : 0;
   }
 
   localIP() {
