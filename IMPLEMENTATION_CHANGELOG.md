@@ -783,6 +783,15 @@ Date: 2026-12-02
 - Preserved the compact icon-and-label layout when toggling Hide/Show wire controls.
 - Removed redundant `(Arduino)` and `(MicroPython)` suffixes from lesson titles because the lesson board tabs already identify the language.
 
+## Enhancement 15 — Temporary desktop panel dragging
+
+Date: 2026-12-02
+
+- Added a 450 ms hold-to-drag interaction to the Serial Monitor, Serial Plotter, and Component State panel headers on desktop.
+- Dragging is bounded inside the simulator area and does not move panels on mobile.
+- Panel positions are kept only in memory and reset to their default positions after refresh.
+- Added beginner-friendly Help instructions for holding and dragging the panels in the Shortcuts tab.
+
 ### Browser test
 
 1. Enter code with an unsupported function or invalid syntax.

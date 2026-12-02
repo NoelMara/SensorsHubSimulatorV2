@@ -415,6 +415,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-shortcut-row"><div class="help-shortcut-keys">Click wire</div><div class="help-shortcut-label">Select a wire to change its color or reset its route</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys">Drag &#9670; diamond</div><div class="help-shortcut-label">Slide a straight wire piece to bend it</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys">Double-click &#9679; corner</div><div class="help-shortcut-label">Remove a bend (kept if the wire needs a corner)</div></div>
+          <div class="help-shortcut-row"><div class="help-shortcut-keys">Hold panel header</div><div class="help-shortcut-label">After about half a second, drag Serial Monitor, Serial Plotter, or Component State on desktop. Positions reset after refresh.</div></div>
         </div>
 
         <div class="help-shortcut-section">Mobile</div>

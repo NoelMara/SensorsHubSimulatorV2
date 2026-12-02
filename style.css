@@ -836,7 +836,7 @@ canvas {
 }
 .dashboard-header { display:flex; align-items:center; justify-content:space-between;
   padding: 10px 12px; border-bottom: 1px solid var(--border);
-  color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+  color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .12em; cursor: grab; touch-action: none; }
 .dashboard-nav { width:20px; height:20px; padding:0; border:0; background:transparent; color:var(--text-dim); font-size:18px; line-height:18px; cursor:pointer; }
 .dashboard-nav:hover, .dashboard-nav:focus-visible { color:var(--green); outline:none; }
 .dashboard-toggle-icon {
@@ -928,6 +928,7 @@ canvas {
 .serial-header {
   min-height: 46px; padding: 0 14px;
   display: flex; align-items: center; justify-content: space-between;
+  cursor: grab; touch-action: none;
   background: linear-gradient(180deg, rgba(15,28,42,0.96), rgba(11,20,31,0.96));
   border-bottom: 1px solid var(--border);
 }
@@ -954,6 +955,8 @@ canvas {
 }
 #serial-plotter-panel.visible { display:flex; animation:serialPop .28s cubic-bezier(.34,1.56,.64,1) both; }
 .serial-close { color: var(--text-dim); font-size: 15px; cursor: pointer; transition: color 0.15s; }
+.floating-panel-dragging { user-select: none; }
+.floating-panel-dragging .serial-header, .floating-panel-dragging .dashboard-header { cursor: grabbing; }
 .serial-close:hover { color: var(--red); }
 .serial-close-button { border:0; background:transparent; color:var(--text-dim); font-size:15px; line-height:20px; width:24px; height:28px; padding:0; cursor:pointer; }
 .serial-close-button:hover, .serial-close-button:focus-visible { color:var(--red); outline:none; }

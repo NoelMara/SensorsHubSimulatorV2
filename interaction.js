@@ -8,6 +8,87 @@ var selectedWire = null;
 var WIRE_LANE_SPACING = 30;
 var showWireControls = true;
 
+function initFloatingPanelDragging(panelId, headerSelector) {
+  var panel = document.getElementById(panelId);
+  var header = panel && panel.querySelector(headerSelector);
+  if (!panel || !header || !window.PointerEvent) return;
+
+  var holdTimer = null;
+  var dragging = false;
+  var pointerId = null;
+  var startX = 0;
+  var startY = 0;
+  var startLeft = 0;
+  var startTop = 0;
+
+  function clearHold() {
+    if (holdTimer !== null) {
+      window.clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+  }
+
+  function stopDragging(event) {
+    clearHold();
+    if (dragging) {
+      dragging = false;
+      panel.classList.remove('floating-panel-dragging');
+      if (pointerId !== null && header.hasPointerCapture(pointerId)) header.releasePointerCapture(pointerId);
+    }
+    pointerId = null;
+    if (event) event.preventDefault();
+  }
+
+  header.addEventListener('pointerdown', function(event) {
+    if (window.matchMedia && !window.matchMedia('(min-width: 641px)').matches) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    if (event.target.closest('button, input, select, textarea, a')) return;
+
+    pointerId = event.pointerId;
+    startX = event.clientX;
+    startY = event.clientY;
+    var panelRect = panel.getBoundingClientRect();
+    var parentRect = panel.offsetParent.getBoundingClientRect();
+    startLeft = panelRect.left - parentRect.left;
+    startTop = panelRect.top - parentRect.top;
+
+    holdTimer = window.setTimeout(function() {
+      dragging = true;
+      panel.classList.add('floating-panel-dragging');
+      header.setPointerCapture(pointerId);
+    }, 450);
+  });
+
+  header.addEventListener('pointermove', function(event) {
+    if (pointerId !== event.pointerId) return;
+    var moved = Math.hypot(event.clientX - startX, event.clientY - startY);
+    if (!dragging && moved > 6) {
+      clearHold();
+      return;
+    }
+    if (!dragging) return;
+
+    var parent = panel.offsetParent;
+    var maxLeft = Math.max(0, parent.clientWidth - panel.offsetWidth);
+    var maxTop = Math.max(0, parent.clientHeight - panel.offsetHeight);
+    var nextLeft = Math.min(maxLeft, Math.max(0, startLeft + event.clientX - startX));
+    var nextTop = Math.min(maxTop, Math.max(0, startTop + event.clientY - startY));
+    panel.style.left = nextLeft + 'px';
+    panel.style.top = nextTop + 'px';
+    panel.style.right = 'auto';
+    panel.style.bottom = 'auto';
+    event.preventDefault();
+  });
+
+  header.addEventListener('pointerup', stopDragging);
+  header.addEventListener('pointercancel', stopDragging);
+  header.addEventListener('lostpointercapture', function() { stopDragging(); });
+}
+
+initFloatingPanelDragging('component-dashboard', '.dashboard-header');
+initFloatingPanelDragging('serial-monitor', '.serial-header');
+initFloatingPanelDragging('serial-plotter-panel', '.serial-header');
+
 function toggleWireControls() {
   showWireControls = !showWireControls;
   var button = document.getElementById('btn-wire-controls');
