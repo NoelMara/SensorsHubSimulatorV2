@@ -14,9 +14,8 @@ function toggleWireControls() {
   if (button) {
     button.classList.toggle('active', showWireControls);
     button.setAttribute('aria-pressed', showWireControls ? 'true' : 'false');
-    button.textContent = showWireControls
-      ? '⟂ Hide wire controls'
-      : '⟂ Show wire controls';
+    button.innerHTML = '<span class="menu-item-icon" aria-hidden="true">&#10178;</span><span>' +
+      (showWireControls ? 'Hide wire controls' : 'Show wire controls') + '</span>';
   }
   updateStatus(showWireControls ? 'Wire controls visible' : 'Wire controls hidden');
   if (typeof draw === 'function') draw();

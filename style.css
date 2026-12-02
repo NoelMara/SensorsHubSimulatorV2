@@ -502,6 +502,7 @@ html, body {
 .menu-section-title { margin:7px 8px 3px; padding-top:5px; border-top:1px solid var(--border); color:var(--accent); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .menu-section-title:first-child { border-top:0; margin-top:2px; }
 #menu-more #btn-wire-controls { order:initial; }
+#menu-more { min-width: 250px; }
 #menu-lessons { max-height: min(72vh, 560px); overflow-y: auto; }
 .lesson-board-switch { display: flex; gap: 4px; padding: 2px 2px 8px; }
 .lesson-board-tab {
@@ -511,11 +512,17 @@ html, body {
 }
 .lesson-board-tab.active { border-color: var(--accent); background: rgba(94,184,255,0.16); color: var(--text-bright); }
 .lesson-board-group[hidden] { display: none; }
+.menu-item-icon { display:inline-flex; align-items:center; justify-content:center; width:16px; min-width:16px; margin:0; text-align:center; }
+#btn-component-dashboard, #btn-sound { gap: 6px; }
+#btn-component-dashboard .dashboard-toggle-icon { margin-right: 0; }
+.menu-quick-action { justify-content: flex-start; }
+.history-icon { display:inline-flex; align-items:center; justify-content:center; width:16px; min-width:16px; line-height:1; text-align:center; }
+.history-count.undo-count { margin-left: 0; margin-right: 2px; }
 .menu-item {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px;
   border: none; border-radius: 9px; background: transparent;
   color: var(--text); font-family: var(--font-ui); font-size: 11px; font-weight: 600;
-  text-align: left; cursor: pointer; width: 100%;
+  text-align: left; cursor: pointer; width: 100%; white-space: nowrap;
 }
 .menu-item:hover { background: rgba(94,184,255,0.10); color: var(--text-bright); }
 .menu-item-help { margin-left:auto; color:var(--text-dim); font-size:9px; font-weight:500; }

@@ -769,6 +769,20 @@ Date: 2026-12-02
 - Fixed delayed `while (WiFi.status() != WL_CONNECTED)` loops so the status condition is not consumed twice while resuming after `delay(500)`.
 - Wi-Fi connection attempts now match the configured 4–7 retry checks instead of appearing shorter than configured.
 
+## Enhancement 14 — Consistent toolbar and More-menu alignment
+
+Date: 2026-12-02
+
+- Added fixed icon slots for Show Comp State and Sound so their labels align consistently with the More menu.
+- Added fixed-width history icon slots so Undo and Redo arrows align consistently beside their counters.
+- Reduced the More-menu icon gap and placed the Undo counter before its arrow while keeping Redo's counter after its arrow.
+- Kept More-menu labels and helper text on one line by giving the menu enough width and preventing row wrapping.
+- Tightened the marker-to-label spacing for `{ }Editor`, Show Comp State, and Sound.
+- Redesigned the three quick-access rows as compact icon-and-label buttons without trailing helper text.
+- Applied the same compact icon-and-label design to all More-menu wiring, validation, reset, and cleanup actions.
+- Preserved the compact icon-and-label layout when toggling Hide/Show wire controls.
+- Removed redundant `(Arduino)` and `(MicroPython)` suffixes from lesson titles because the lesson board tabs already identify the language.
+
 ### Browser test
 
 1. Enter code with an unsupported function or invalid syntax.

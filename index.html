@@ -50,8 +50,8 @@
 
   <div class="toolbar-sep"></div>
 
-  <button class="btn icon-only" id="btn-undo" onclick="undo()" title="Nothing to undo" aria-label="Undo"><span>↩</span><span class="history-count" aria-hidden="true">0</span></button>
-  <button class="btn icon-only" id="btn-redo" onclick="redo()" title="Nothing to redo" aria-label="Redo"><span>↪</span><span class="history-count" aria-hidden="true">0</span></button>
+  <button class="btn icon-only" id="btn-undo" onclick="undo()" title="Nothing to undo" aria-label="Undo"><span class="history-count undo-count" aria-hidden="true">0</span><span class="history-icon" aria-hidden="true">↩</span></button>
+  <button class="btn icon-only" id="btn-redo" onclick="redo()" title="Nothing to redo" aria-label="Redo"><span class="history-icon" aria-hidden="true">↪</span><span class="history-count" aria-hidden="true">0</span></button>
 
   <div class="toolbar-sep"></div>
 
@@ -104,40 +104,40 @@
   </div>
   <div class="lesson-board-group active" data-lesson-group="esp32">
     <div class="lesson-group-title">ESP32 · Arduino</div>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('blink')">💡 ESP32 LED Blink (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('led_resistor')">💡 ESP32 LED Fade (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('dht')">🌡️ ESP32 DHT22 Read (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('wifi')">📶 ESP32 Wi-Fi Simulation (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('ultrasonic')">📡 ESP32 HC-SR04 Distance (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('servo')">↔️ ESP32 Servo Sweep (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('buzzer')">🔔 ESP32 Buzzer Tone (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pir')">🚶 ESP32 PIR Motion Alert (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('button_for_loop')">🔁 ESP32 PIR For Loop Test (Arduino)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('esp32_nested_loops')">↻ ESP32 PIR Nested Loops Test (Arduino)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('blink')">💡 ESP32 LED Blink</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('led_resistor')">💡 ESP32 LED Fade</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('dht')">🌡️ ESP32 DHT22 Read</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('wifi')">📶 ESP32 Wi-Fi Simulation</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('ultrasonic')">📡 ESP32 HC-SR04 Distance</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('servo')">↔️ ESP32 Servo Sweep</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('buzzer')">🔔 ESP32 Buzzer Tone</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pir')">🚶 ESP32 PIR Motion Alert</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('button_for_loop')">🔁 ESP32 PIR For Loop Test</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('esp32_nested_loops')">↻ ESP32 PIR Nested Loops Test</button>
   </div>
   <div class="lesson-board-group" data-lesson-group="pico" hidden>
     <div class="lesson-group-title">Raspberry Pi Pico · MicroPython</div>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_blink')">💡 Pico LED Blink (MicroPython)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_fade')">💡 Pico LED Fade (MicroPython)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_dht')">🌡️ Pico DHT22 Temperature (MicroPython)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_dht_for_loop')">🔁 Pico DHT22 For Loop Test (MicroPython)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_button')">🔘 Pico Button Input (MicroPython)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_nested_loops')">↻ Pico PIR Nested Loops Test (MicroPython)</button>
-    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_oled')">🖥️ Pico OLED Hello World (MicroPython)</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_blink')">💡 Pico LED Blink</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_fade')">💡 Pico LED Fade</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_dht')">🌡️ Pico DHT22 Temperature</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_dht_for_loop')">🔁 Pico DHT22 For Loop Test</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_button')">🔘 Pico Button Input</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_nested_loops')">↻ Pico PIR Nested Loops Test</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_oled')">🖥️ Pico OLED Hello World</button>
   </div>
 </div>
 <div class="menu-pop" id="menu-more">
   <div class="menu-section-title">Quick access</div>
-  <button class="menu-item" id="btn-toggle-code" onclick="closeMenus(); toggleCodePanel()" title="Open or hide the code editor">{ } Editor <span class="menu-item-help">Write code</span></button>
-  <button class="menu-item" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-label="Show component state" aria-pressed="true" title="Show hardware readings and code variables"><span class="dashboard-toggle-icon" aria-hidden="true">◉</span><span class="dashboard-toggle-label">Show Comp State</span> <span class="menu-item-help">See values</span></button>
-  <button class="menu-item" id="btn-sound" onclick="toggleSound(); closeMenus()" title="Toggle buzzer audio"><span class="sound-icon">🔇</span> <span class="sound-label">Sound Off</span> <span class="menu-item-help">Buzzer audio</span></button>
+  <button class="menu-item menu-quick-action" id="btn-toggle-code" onclick="closeMenus(); toggleCodePanel()" title="Open or hide the code editor"><span class="menu-item-icon" aria-hidden="true">{ }</span><span>Editor</span></button>
+  <button class="menu-item menu-quick-action" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-label="Show component state" aria-pressed="true" title="Show hardware readings and code variables"><span class="menu-item-icon dashboard-toggle-icon" aria-hidden="true">◉</span><span class="dashboard-toggle-label">Show Comp State</span></button>
+  <button class="menu-item menu-quick-action" id="btn-sound" onclick="toggleSound(); closeMenus()" title="Toggle buzzer audio"><span class="menu-item-icon sound-icon" aria-hidden="true">🔇</span><span class="sound-label">Sound Off</span></button>
   <div class="menu-section-title">Wiring tools</div>
-  <button class="menu-item" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true" title="Show or hide wire handles">⟂ Hide wire controls</button>
-  <button class="menu-item" id="btn-reset-wire" onclick="closeMenus(); resetSelectedWireRoute()" title="Restore the selected wire's automatic route">↻ Reset selected wire</button>
-  <button class="menu-item" onclick="closeMenus(); resetAllWireRoutes()" title="Restore all automatic wire routes">↻ Reset all wire routes</button>
+  <button class="menu-item menu-quick-action" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true" title="Show or hide wire handles"><span class="menu-item-icon" aria-hidden="true">⟂</span><span>Hide wire controls</span></button>
+  <button class="menu-item menu-quick-action" id="btn-reset-wire" onclick="closeMenus(); resetSelectedWireRoute()" title="Restore the selected wire's automatic route"><span class="menu-item-icon" aria-hidden="true">↻</span><span>Reset selected wire</span></button>
+  <button class="menu-item menu-quick-action" onclick="closeMenus(); resetAllWireRoutes()" title="Restore all automatic wire routes"><span class="menu-item-icon" aria-hidden="true">↻</span><span>Reset all wire routes</span></button>
   <div class="menu-section-title">Checks &amp; cleanup</div>
-  <button class="menu-item" onclick="closeMenus(); checkCircuit()" title="Find wiring and circuit safety problems">✓ Validate circuit</button>
-  <button class="menu-item danger" onclick="closeMenus(); clearAll()" title="Remove all components and wires">🗑 Clear all</button>
+  <button class="menu-item menu-quick-action" onclick="closeMenus(); checkCircuit()" title="Find wiring and circuit safety problems"><span class="menu-item-icon" aria-hidden="true">✓</span><span>Validate circuit</span></button>
+  <button class="menu-item menu-quick-action danger" onclick="closeMenus(); clearAll()" title="Remove all components and wires"><span class="menu-item-icon" aria-hidden="true">🗑</span><span>Clear all</span></button>
 </div>
 <div class="menu-pop" id="menu-speed">
   <div class="menu-section-title">Simulation speed</div>
