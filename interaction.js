@@ -1663,12 +1663,17 @@ function handleCanvasMouseMove(e) {
     }
 
     if (dragging.type === 'wire-segment') {
-      dragging.wire.autoRoute = false;
       var segmentGrid = 12;
       var rawOffset = dragging.horizontal
         ? mouseY - dragging.startA.y
         : mouseX - dragging.startA.x;
       var segmentOffset = Math.round(rawOffset / segmentGrid) * segmentGrid;
+
+      if (segmentOffset !== 0 && !dragging.historySaved) {
+        saveState();
+        dragging.historySaved = true;
+      }
+      if (segmentOffset !== 0) dragging.wire.autoRoute = false;
 
       dragging.offset = segmentOffset;
       dragging.wire.waypoints = shiftWireSegmentWaypoints(
@@ -1709,6 +1714,12 @@ function handleCanvasMouseMove(e) {
       syncWireEndpoints(dragging.wire);
       draw();
       return;
+    }
+
+    if (!dragging.historySaved &&
+        (mouseX !== dragging.dragStartX || mouseY !== dragging.dragStartY)) {
+      saveState();
+      dragging.historySaved = true;
     }
 
     var dx = mouseX - dragging.sx;
@@ -2022,7 +2033,6 @@ function handleCanvasMouseDown(e) {
       }
 
       if (wireHit.type === 'handle') {
-        saveState();
         var w = wireHit.wire;
         var logicalPts = [{ x: w.x1, y: w.y1 }]
           .concat(w.waypoints || [])
@@ -2034,7 +2044,6 @@ function handleCanvasMouseDown(e) {
         var segB = logicalPts[seg + 1];
         var segmentHorizontal = Math.abs(segA.y - segB.y) < 0.5;
 
-        w.autoRoute = false;
         dragging = {
           type: 'wire-segment',
           wire: w,
@@ -2043,7 +2052,8 @@ function handleCanvasMouseDown(e) {
           startA: { x: segA.x, y: segA.y },
           startB: { x: segB.x, y: segB.y },
           baseWaypoints: (w.waypoints || []).slice(),
-          offset: 0
+          offset: 0,
+          historySaved: false
         };
         canvas.style.cursor = 'grabbing';
         draw();
@@ -2066,13 +2076,13 @@ function handleCanvasMouseDown(e) {
     }
     var comp = findComponent(x, y);
     if (comp) {
-      saveState();
       dragging = {
         comp: comp,
         sx: x,
         sy: y,
         dragStartX: x,
-        dragStartY: y
+        dragStartY: y,
+        historySaved: false
       };
       updateStatus('Moving...');
     }

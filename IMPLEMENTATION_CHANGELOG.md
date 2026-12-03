@@ -13,6 +13,8 @@ This file records all implemented changes, tests, and browser testing instructio
 - Removed the leftover grab cursor from the fixed ESP32 Control Panel header.
 - Added a mock Web Serial regression test covering connection, LED commands, brightness, disconnect, and port cleanup without physical hardware.
 - Made wire color changes appear immediately while saving only one Undo entry for the complete color-picker action.
+- Delayed wire-bend Undo history until the diamond handle actually moves, so clicking a wire diamond without moving it creates no Undo entry.
+- Delayed component-move Undo history until the component actually moves, so clicking a component without moving it creates no Undo entry.
 
 ## Maintenance — LED burnout timing consistency
 
