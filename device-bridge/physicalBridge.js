@@ -1,5 +1,5 @@
 // USB Web Serial bridge for controlling a real ESP32 from SensorsHub.
-var physicalBridge = { port: null, reader: null, buffer: '', connected: false };
+var physicalBridge = { port: null, reader: null, buffer: '', connected: false, busy: false };
 physicalBridge.ledOn = false;
 physicalBridge.brightness = 255;
 
@@ -36,16 +36,26 @@ function updatePhysicalBridgeUI(message) {
   if (typeof updateStatus === 'function' && message) updateStatus(message);
 }
 async function togglePhysicalESP32() {
+  if (physicalBridge.busy) return;
   if (!('serial' in navigator)) return updatePhysicalBridgeUI('Web Serial needs Chrome or Edge');
   if (physicalBridge.connected) return disconnectPhysicalESP32();
+  physicalBridge.busy = true;
   try {
     physicalBridge.port = await navigator.serial.requestPort();
     await physicalBridge.port.open({ baudRate: 115200 });
     physicalBridge.connected = true;
+    physicalBridge.buffer = '';
     updatePhysicalBridgeUI('ESP32 USB connected');
     readPhysicalESP32();
   } catch (error) {
+    physicalBridge.connected = false;
+    if (physicalBridge.port) {
+      try { await physicalBridge.port.close(); } catch (_) {}
+    }
+    physicalBridge.port = null;
     if (error && error.name !== 'NotFoundError') updatePhysicalBridgeUI('ESP32 connection failed');
+  } finally {
+    physicalBridge.busy = false;
   }
 }
 async function setPhysicalLED(on) {
@@ -80,26 +90,49 @@ async function readPhysicalESP32() {
       lines.forEach(function(line) { if (line.trim()) serialWrite('[ESP32] ' + line.trim(), true); });
     }
   } catch (error) {
-    if (physicalBridge.connected) updatePhysicalBridgeUI('ESP32 USB disconnected');
+    if (physicalBridge.connected) {
+      physicalBridge.connected = false;
+      updatePhysicalBridgeUI('ESP32 USB disconnected');
+    }
   } finally {
     if (physicalBridge.reader) physicalBridge.reader.releaseLock();
     physicalBridge.reader = null;
+    if (!physicalBridge.connected) {
+      if (physicalBridge.port) {
+        try { await physicalBridge.port.close(); } catch (_) {}
+      }
+      physicalBridge.port = null;
+    }
   }
 }
 async function sendPhysicalCommand(command) {
   if (!physicalBridge.connected || !physicalBridge.port || !physicalBridge.port.writable) {
     return updatePhysicalBridgeUI('Connect ESP32 first');
   }
+  while (physicalBridge.busy) await new Promise(function(resolve) { setTimeout(resolve, 10); });
+  physicalBridge.busy = true;
   var writer = physicalBridge.port.writable.getWriter();
   try {
     await writer.write(new TextEncoder().encode(command + '\n'));
     serialWrite('[USB → ESP32] ' + command, true);
-  } finally { writer.releaseLock(); }
+  } catch (error) {
+    physicalBridge.connected = false;
+    updatePhysicalBridgeUI('ESP32 USB disconnected');
+  } finally {
+    writer.releaseLock();
+    physicalBridge.busy = false;
+  }
 }
 async function disconnectPhysicalESP32() {
+  if (physicalBridge.busy) return;
   physicalBridge.connected = false;
-  if (physicalBridge.reader) await physicalBridge.reader.cancel();
-  if (physicalBridge.port) await physicalBridge.port.close();
+  physicalBridge.buffer = '';
+  if (physicalBridge.reader) {
+    try { await physicalBridge.reader.cancel(); } catch (_) {}
+  }
+  if (physicalBridge.port) {
+    try { await physicalBridge.port.close(); } catch (_) {}
+  }
   physicalBridge.reader = null;
   physicalBridge.port = null;
   updatePhysicalBridgeUI('ESP32 USB disconnected');
@@ -109,6 +142,5 @@ document.addEventListener('DOMContentLoaded', function() {
   var hardwareSection = document.querySelector('.physical-hardware-section');
   if (moreButton && hardwareSection) hardwareSection.parentNode.insertBefore(moreButton, hardwareSection.nextSibling);
   if (moreButton) moreButton.onclick = function() { togglePhysicalESP32(); closeMenus(); };
-  if (typeof initFloatingPanelDragging === 'function') initFloatingPanelDragging('physical-control-panel', '.physical-header');
   updatePhysicalBridgeUI('');
 });

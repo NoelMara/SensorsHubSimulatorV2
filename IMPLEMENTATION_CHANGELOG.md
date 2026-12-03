@@ -2,6 +2,16 @@
 
 This file records all implemented changes, tests, and browser testing instructions.
 
+## Maintenance — ESP32 USB reconnect reliability
+
+- Reset the Web Serial bridge state when the ESP32 disconnects unexpectedly.
+- Close and clear a dropped port so the user can connect the ESP32 again without refreshing the page.
+- Clear stale buffered serial text during a new connection or disconnect.
+- Prevent overlapping connect, disconnect, and command writes from racing each other.
+- Report failed LED commands as a USB disconnect instead of leaving the panel falsely marked as connected.
+- Removed dragging from the large ESP32 Control Panel so it stays fixed and easier to use.
+- Removed the leftover grab cursor from the fixed ESP32 Control Panel header.
+
 ## Maintenance — LED burnout timing consistency
 
 - Matched the LED drawing warning threshold to the simulator's 8-second burnout timer.

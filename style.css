@@ -921,7 +921,7 @@ canvas {
   to { transform:translate(-50%, -50%) scale(1); opacity:1; }
 }
 #physical-control-panel:not([hidden]) { animation:physicalPanelPop .28s cubic-bezier(.34,1.56,.64,1) both; }
-.physical-header { min-height:46px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; background:rgba(7,14,22,.20); border-bottom:1px solid var(--border); cursor:grab; touch-action:none; }
+.physical-header { min-height:46px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; background:rgba(7,14,22,.20); border-bottom:1px solid var(--border); }
 .physical-title { display:block; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.1em; }
 .physical-subtitle { display:block; margin-top:2px; color:var(--text-dim); font-size:8px; }
 .physical-close { border:0; background:transparent; color:var(--text-dim); cursor:pointer; font-size:14px; }
