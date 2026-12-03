@@ -101,6 +101,7 @@
   <div class="lesson-board-switch" role="group" aria-label="Choose lesson board">
     <button class="lesson-board-tab active" data-lesson-board="esp32" aria-pressed="true" onclick="showLessonBoard('esp32')">ESP32</button>
     <button class="lesson-board-tab" data-lesson-board="pico" aria-pressed="false" onclick="showLessonBoard('pico')">Pico</button>
+    <button class="lesson-board-tab usb-lesson-tab" data-lesson-board="usb" aria-pressed="false" onclick="showLessonBoard('usb')">USB</button>
   </div>
   <div class="lesson-board-group active" data-lesson-group="esp32">
     <div class="lesson-group-title">ESP32 · Arduino</div>
@@ -125,12 +126,19 @@
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_nested_loops')">↻ Pico PIR Nested Loops Test</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('pico_oled')">🖥️ Pico OLED Hello World</button>
   </div>
+  <div class="lesson-board-group" data-lesson-group="usb" hidden>
+    <div class="lesson-group-title">ESP32 USB Hardware</div>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('usb_companion')">🔌 ESP32 USB Companion</button>
+  </div>
 </div>
 <div class="menu-pop" id="menu-more">
   <div class="menu-section-title">Quick access</div>
   <button class="menu-item menu-quick-action" id="btn-toggle-code" onclick="closeMenus(); toggleCodePanel()" title="Open or hide the code editor"><span class="menu-item-icon" aria-hidden="true">{ }</span><span>Editor</span></button>
   <button class="menu-item menu-quick-action" id="btn-component-dashboard" onclick="toggleComponentDashboard(); closeMenus()" aria-label="Show component state" aria-pressed="true" title="Show hardware readings and code variables"><span class="menu-item-icon dashboard-toggle-icon" aria-hidden="true">◉</span><span class="dashboard-toggle-label">Show Comp State</span></button>
   <button class="menu-item menu-quick-action" id="btn-sound" onclick="toggleSound(); closeMenus()" title="Toggle buzzer audio"><span class="menu-item-icon sound-icon" aria-hidden="true">🔇</span><span class="sound-label">Sound Off</span></button>
+  <button class="menu-item menu-quick-action" id="btn-physical-esp32" onclick="openPhysicalPanel(); closeMenus()" aria-pressed="false" title="Open the physical ESP32 control panel"><span class="menu-item-icon" aria-hidden="true">🔗</span><span>Physical ESP32</span></button>
+  <div class="menu-section-title physical-hardware-section">Physical hardware</div>
+  <button class="menu-item menu-quick-action physical-control-menu-item" onclick="togglePhysicalPanel(); closeMenus()" title="Open or hide the ESP32 control panel"><span class="menu-item-icon" aria-hidden="true">🎛</span><span>ESP32 Control Panel</span></button>
   <div class="menu-section-title">Wiring tools</div>
   <button class="menu-item menu-quick-action" id="btn-wire-controls" onclick="toggleWireControls(); closeMenus()" aria-pressed="true" title="Show or hide wire handles"><span class="menu-item-icon" aria-hidden="true">⟂</span><span>Hide wire controls</span></button>
   <button class="menu-item menu-quick-action" id="btn-reset-wire" onclick="closeMenus(); resetSelectedWireRoute()" title="Restore the selected wire's automatic route"><span class="menu-item-icon" aria-hidden="true">↻</span><span>Reset selected wire</span></button>
@@ -229,6 +237,32 @@
           </div>
           <div id="component-dashboard-list">
             <div class="dashboard-empty">Add a component to inspect its state.</div>
+          </div>
+        </section>
+
+        <section id="physical-control-panel" aria-live="polite" hidden>
+          <div class="physical-header">
+            <div><span class="physical-title">ESP32 USB</span><small class="physical-subtitle">Desktop hardware control</small></div>
+            <button type="button" class="physical-close" onclick="closePhysicalPanel()" aria-label="Close physical ESP32 panel">✕</button>
+          </div>
+          <div class="physical-body">
+            <div class="physical-help"><strong>Before connecting:</strong> open <strong>Lessons → ESP32 USB Companion</strong>, copy the code into Arduino IDE, upload it to the ESP32, and close Arduino Serial Monitor. Then use <strong>More → Connect ESP32</strong>. This panel controls the real LED on GPIO 15.</div>
+            <div class="physical-section-title">What you can control</div>
+            <div class="physical-capabilities">
+              <div class="physical-capability"><strong>LED ON / OFF</strong><span>Turn the real GPIO 15 LED on or off.</span></div>
+              <div class="physical-capability"><strong>Brightness</strong><span>Change LED power from 0% to 100% using PWM.</span></div>
+              <div class="physical-capability"><strong>More hardware</strong><span>Future controls can be added here for servos, buzzers, and sensors.</span></div>
+            </div>
+            <div class="physical-section-title">Current controls</div>
+            <div class="physical-status" id="physical-status">Not connected</div>
+            <button class="physical-connect" id="physical-connect" type="button" onclick="togglePhysicalESP32()">Connect ESP32</button>
+            <div class="physical-control-row">
+              <span>LED on GPIO 15</span>
+              <span class="physical-led-buttons"><button id="physical-led-on" type="button" onclick="setPhysicalLED(true)" disabled>ON</button><button id="physical-led-off" type="button" onclick="setPhysicalLED(false)" disabled>OFF</button></span>
+            </div>
+            <label class="physical-slider">Brightness <output id="physical-brightness-value">100%</output>
+              <input id="physical-brightness" type="range" min="0" max="255" value="255" disabled oninput="setPhysicalBrightness(this.value)">
+            </label>
           </div>
         </section>
 
@@ -363,6 +397,7 @@
 <script src="lessons.js"></script>
 <script src="helpTemplate.js"></script>
 <script src="helpModal.js"></script>
+<script src="device-bridge/physicalBridge.js"></script>
 
 <script>
 /* ============================================================

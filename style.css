@@ -503,10 +503,10 @@ html, body {
 .menu-section-title:first-child { border-top:0; margin-top:2px; }
 #menu-more #btn-wire-controls { order:initial; }
 #menu-more { min-width: 250px; }
-#menu-lessons { max-height: min(72vh, 560px); overflow-y: auto; }
-.lesson-board-switch { display: flex; gap: 4px; padding: 2px 2px 8px; }
+#menu-lessons { max-height: min(72vh, 560px); width: 270px; overflow-y: auto; }
+.lesson-board-switch { display: flex; width: 100%; box-sizing: border-box; gap: 4px; padding: 2px 2px 8px; }
 .lesson-board-tab {
-  flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  flex: 1 1 0; width: 0; min-width: 0; box-sizing: border-box; border: 1px solid var(--border); border-radius: 7px; padding: 6px 7px;
   background: rgba(94,184,255,0.06); color: var(--text-dim); cursor: pointer;
   font: 700 10px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase;
 }
@@ -906,6 +906,43 @@ canvas {
 .conn-close:hover { opacity: 1; }
 
 /* ── Serial monitor ── */
+#physical-control-panel {
+  position:absolute; left:50%; top:50%; width:min(920px, calc(100% - 36px));
+  height:min(620px, calc(100% - 36px));
+  z-index:130; transform:translate(-50%, -50%);
+  border:1px solid var(--border-strong); border-radius:14px;
+  background:rgba(7,14,22,0.20);
+  box-shadow:var(--shadow-md);
+  backdrop-filter:blur(14px) saturate(125%); -webkit-backdrop-filter:blur(14px) saturate(125%); overflow:hidden;
+}
+#physical-control-panel[hidden] { display:none; }
+@keyframes physicalPanelPop {
+  from { transform:translate(-50%, -50%) scale(.82); opacity:0; }
+  to { transform:translate(-50%, -50%) scale(1); opacity:1; }
+}
+#physical-control-panel:not([hidden]) { animation:physicalPanelPop .28s cubic-bezier(.34,1.56,.64,1) both; }
+.physical-header { min-height:46px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; background:rgba(7,14,22,.20); border-bottom:1px solid var(--border); cursor:grab; touch-action:none; }
+.physical-title { display:block; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.1em; }
+.physical-subtitle { display:block; margin-top:2px; color:var(--text-dim); font-size:8px; }
+.physical-close { border:0; background:transparent; color:var(--text-dim); cursor:pointer; font-size:14px; }
+.physical-body { padding:24px 28px 28px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-content:start; gap:18px 22px; color:var(--text-dim); font-size:11px; overflow:auto; }
+.physical-help, .physical-section-title, .physical-capabilities { grid-column:1 / -1; }
+.physical-help { line-height:1.55; color:var(--text-dim); padding:12px 14px; border:1px solid rgba(94,184,255,.16); border-radius:10px; background:rgba(94,184,255,.055); }
+.physical-status { color:var(--green); font-family:var(--font-mono); }
+.physical-connect, .physical-control-row button { border:1px solid var(--border); border-radius:7px; padding:7px 9px; background:rgba(94,184,255,.1); color:var(--text); cursor:pointer; font-size:10px; }
+.physical-connect:hover, .physical-control-row button:hover { background:rgba(94,184,255,.2); }
+.physical-connect:disabled, .physical-control-row button:disabled { opacity:.45; cursor:not-allowed; }
+.physical-control-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 0; border-top:1px solid rgba(255,255,255,.08); }
+.physical-section-title { color:var(--text-bright); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.physical-capabilities { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+.physical-capability { min-height:82px; padding:14px; border:1px solid rgba(94,184,255,.16); border-radius:12px; background:rgba(94,184,255,.045); }
+.physical-capability strong { display:block; margin-bottom:7px; color:var(--accent); font-size:11px; }
+.physical-capability span { color:var(--text-dim); line-height:1.45; }
+.physical-led-buttons { display:flex; gap:5px; }
+.physical-slider { display:grid; gap:5px; }
+.physical-slider output { float:right; color:var(--accent); }
+.physical-slider input { width:100%; accent-color:var(--accent); }
+/* ── Serial monitor ── */
 @keyframes serialPop {
   from { transform: scale(0.82); opacity: 0; }
   to   { transform: scale(1);    opacity: 1; }
@@ -914,11 +951,11 @@ canvas {
   position: absolute; right: 18px; bottom: 18px;
   width: 340px; height: 240px;
   display: none; flex-direction: column;
-  z-index: 120; border-radius: 20px;
+  z-index: 120; border-radius: 14px;
   border: 1px solid var(--border-strong);
-  background: linear-gradient(145deg, rgba(12,26,40,.78), rgba(7,14,22,.64));
-  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,.08);
-  backdrop-filter: blur(18px) saturate(125%);
+  background: rgba(7,14,22,0.20);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(14px) saturate(125%); -webkit-backdrop-filter: blur(14px) saturate(125%);
   overflow: hidden; transform-origin: bottom right;
 }
 #serial-monitor.visible {
@@ -929,7 +966,7 @@ canvas {
   min-height: 46px; padding: 0 14px;
   display: flex; align-items: center; justify-content: space-between;
   cursor: grab; touch-action: none;
-  background: linear-gradient(180deg, rgba(15,28,42,0.96), rgba(11,20,31,0.96));
+  background: rgba(7,14,22,.20);
   border-bottom: 1px solid var(--border);
 }
 @keyframes serialBlink {
@@ -948,9 +985,9 @@ canvas {
 }
 #serial-plotter-panel {
   position:absolute; left:18px; bottom:18px; width:340px; height:240px;
-  display:none; flex-direction:column; z-index:120; border-radius:20px;
-  border:1px solid var(--border-strong); background:linear-gradient(145deg, rgba(12,26,40,.78), rgba(7,14,22,.64));
-  box-shadow:var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(18px) saturate(125%); overflow:hidden;
+  display:none; flex-direction:column; z-index:120; border-radius:14px;
+  border:1px solid var(--border-strong); background:rgba(7,14,22,0.20);
+  box-shadow:var(--shadow-md); backdrop-filter:blur(14px) saturate(125%); -webkit-backdrop-filter:blur(14px) saturate(125%); overflow:hidden;
   transform-origin:bottom left; pointer-events:auto; z-index:125;
 }
 #serial-plotter-panel.visible { display:flex; animation:serialPop .28s cubic-bezier(.34,1.56,.64,1) both; }
@@ -1662,13 +1699,16 @@ canvas {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     height: min(36vh, 260px);
   }
+  #physical-control-panel { left:10px; right:10px; top:10px; width:auto; max-width:none; }
+  #physical-control-panel, #btn-physical-esp32, .physical-hardware-section, .physical-control-menu-item { display:none !important; }
+  .usb-lesson-tab { display:none; }
   #serial-plotter-panel { left:12px; right:12px; width:auto; bottom:calc(82px + env(safe-area-inset-bottom, 0px)); height:min(36vh,260px); }
   #component-dashboard { right: 10px; top: 10px; width: min(198px, calc(100vw - 20px)); max-height: min(36vh, 240px); }
   #component-dashboard .dashboard-header { padding: 7px 9px; }
   #component-dashboard .dashboard-nav { width: 26px; height: 26px; font-size: 17px; }
   #component-dashboard-list { max-height: 190px; }
   #component-dashboard .dashboard-row { padding: 7px 10px; }
-  #component-dashboard.mobile-visible { display:block; }
+#component-dashboard.mobile-visible { display:block; }
   #menu-file, #menu-lessons, #menu-more {
     width: auto; max-width: calc(100vw - 24px); min-width: 190px;
   }

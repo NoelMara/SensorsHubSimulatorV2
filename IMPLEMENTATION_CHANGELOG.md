@@ -2,6 +2,39 @@
 
 This file records all implemented changes, tests, and browser testing instructions.
 
+## Prototype — USB Web Serial ESP32 Control
+
+### Changes
+
+- Added `device-bridge/physicalBridge.js` for browser-to-ESP32 USB communication using Web Serial.
+- Added a **Connect ESP32** action inside the More menu.
+- Added a glass Physical ESP32 control panel with connection status, LED toggle, and brightness control.
+- Added a clear panel title and beginner instruction explaining the USB Companion lesson.
+- Kept the ESP32 USB lesson in the desktop-only USB lesson tab and hid that tab on mobile devices.
+- Kept the menu roles separate: More contains Connect ESP32 and ESP32 Control Panel under Physical hardware.
+- Added a complete beginner instruction inside the control panel.
+- Matched the ESP32 Control Panel glass styling to Component State, including transparency, blur, border, header, and shadow.
+- Matched Serial Monitor and Serial Plotter to the same Component State glass styling.
+- Made the ESP32 Control Panel toggle open/closed from More and draggable by its header on desktop.
+- Added a desktop-only USB lesson tab for the ESP32 USB Companion sketch and upload instructions.
+- Moved the ESP32 Control Panel into a Physical hardware section below Connect ESP32 in More.
+- Moved Connect ESP32 into the same Physical hardware section as the control panel.
+- Removed the control panel from the Serial menu and compacted its content into a two-column desktop layout.
+- Replaced the state-dependent LED toggle with separate explicit LED ON and LED OFF buttons.
+- Made LED ON restore full brightness when the slider is at 0%, and made ON/OFF use PWM consistently.
+- Added an **ESP32 USB Companion** lesson containing the same uploadable sketch for copying.
+- Added `LED_PWM` support for changing the real LED brightness.
+- Changed the physical companion LED pin from GPIO 2 to GPIO 15.
+- Added serial feedback for commands sent to the board and replies from the ESP32.
+- This USB version does not require an IP address, Wi-Fi bridge, or Blynk.
+
+### First test
+
+1. Open **Lessons → ESP32 USB Companion** and copy its code into Arduino IDE.
+2. Close Arduino Serial Monitor before connecting the browser.
+3. Open SensorsHub in Chrome or Edge.
+4. Open **More → Connect ESP32**, choose the ESP32 port, then use the LED commands.
+
 ## Batch 22 — PIR `for` Loop Test Lesson
 
 ### Changes

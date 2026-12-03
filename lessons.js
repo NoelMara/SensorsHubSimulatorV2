@@ -17,6 +17,13 @@ var STARTER_LESSONS = {
       connectLessonPins(led, '-', mcu, 'GND');
     }
   },
+  usb_companion: {
+    title: 'ESP32 USB Companion',
+    fileMode: 'ino',
+    ino: '#define LED_PIN 15\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  digitalWrite(LED_PIN, LOW);\n  Serial.begin(115200);\n  Serial.println("SensorsHub ESP32 ready");\n}\n\nvoid loop() {\n  if (Serial.available()) {\n    String command = Serial.readStringUntil(\'\\n\');\n    command.trim();\n    if (command == "LED_ON") {\n      digitalWrite(LED_PIN, HIGH);\n      Serial.println("STATE LED ON");\n    } else if (command == "LED_OFF") {\n      digitalWrite(LED_PIN, LOW);\n      Serial.println("STATE LED OFF");\n    } else if (command.startsWith("LED_PWM ")) {\n      int brightness = command.substring(8).toInt();\n      brightness = constrain(brightness, 0, 255);\n      analogWrite(LED_PIN, brightness);\n      Serial.print("STATE LED PWM ");\n      Serial.println(brightness);\n    }\n  }\n}',
+    py: '',
+    build: function() {}
+  },
   led_resistor: {
     title: 'ESP32 LED Fade',
     fileMode: 'ino',
