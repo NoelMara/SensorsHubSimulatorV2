@@ -3899,8 +3899,8 @@ function runCode() {
 
   const rawLines = code.split('\n');
   for (let i = 0; i < rawLines.length; i++) {
-    const m = rawLines[i].trim().match(/#define\s+(\w+)\s+(.+)/);
-    if (m) defines[m[1]] = m[2].trim();
+    const m = rawLines[i].trim().match(/^#define\s+(\w+)\s+(.+)/);
+    if (m) defines[m[1]] = stripInlineCppComment(m[2]).trim();
   }
 
   if (!defines['SSD1306_SWITCHCAPVCC']) defines['SSD1306_SWITCHCAPVCC'] = '0x02';

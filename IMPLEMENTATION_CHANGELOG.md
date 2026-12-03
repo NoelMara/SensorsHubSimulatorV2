@@ -10,6 +10,7 @@ This file records all implemented changes, tests, and browser testing instructio
 - Changed the HW-201 red IR pulse and receiver animation to appear only when the sensor is triggered, not while it is clear.
 - Stopped an active simulation before clearing the canvas, restoring recovery data, or loading a project file.
 - Reset temporary component activity when loading a project while preserving the circuit, code, and adjustable sensor values.
+- Made `#define` ignore trailing `//` comments and ignore commented-out definitions when extracting replacement values.
 
 ## Prototype — USB Web Serial ESP32 Control
 
