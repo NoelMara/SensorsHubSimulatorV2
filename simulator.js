@@ -4692,7 +4692,8 @@ function executeLineWithDelay(line, phase, sourceLine) {
   if (awM) {
     const pin = requireResolvedPin(resolvePin(awM[1]), 'analogWrite', awM[1]);
     if (pin !== null) {
-      const val = parseFloat(parseValue(awM[2]));
+      let val = evaluateMath(awM[2]);
+      if (val === null) val = parseFloat(parseValue(awM[2]));
       writePWMValue(pin, val, 255, 50);
     }
     return true;

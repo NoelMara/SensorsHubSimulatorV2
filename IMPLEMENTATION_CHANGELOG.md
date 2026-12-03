@@ -11,6 +11,7 @@ This file records all implemented changes, tests, and browser testing instructio
 - Stopped an active simulation before clearing the canvas, restoring recovery data, or loading a project file.
 - Reset temporary component activity when loading a project while preserving the circuit, code, and adjustable sensor values.
 - Made `#define` ignore trailing `//` comments and ignore commented-out definitions when extracting replacement values.
+- Made `analogWrite()` and `ledcWrite()` evaluate arithmetic expressions such as `255 - brightness` and `value / 2`.
 
 ## Prototype — USB Web Serial ESP32 Control
 
