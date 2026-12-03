@@ -11,6 +11,7 @@ This file records all implemented changes, tests, and browser testing instructio
 - Report failed LED commands as a USB disconnect instead of leaving the panel falsely marked as connected.
 - Removed dragging from the large ESP32 Control Panel so it stays fixed and easier to use.
 - Removed the leftover grab cursor from the fixed ESP32 Control Panel header.
+- Added a mock Web Serial regression test covering connection, LED commands, brightness, disconnect, and port cleanup without physical hardware.
 
 ## Maintenance — LED burnout timing consistency
 
