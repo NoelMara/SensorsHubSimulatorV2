@@ -1237,7 +1237,7 @@ function drawLED(c) {
     var unsafeElapsed = Date.now() - c.state.unsafeSince;
     var burnoutProgress = Math.max(0, 1 - unsafeElapsed / 8000);
     c.state.brightness = burnoutProgress;
-    if (unsafeElapsed >= 3000) {
+    if (unsafeElapsed >= 8000) {
       c.state.damaged = true;
       c.state.on = false;
       c.state.brightness = 0;
@@ -3142,7 +3142,7 @@ function drawHW201(c) {
     ctx.restore();
   }
 
-  if (wired) {
+  if (wired && active) {
     // faint path guide
     ctx.strokeStyle = 'rgba(255,120,120,0.18)';
     ctx.lineWidth = 1;
@@ -3203,7 +3203,7 @@ function drawHW201(c) {
   }
 
   // keep animating (guarded so it can't stack up frames)
-  if ((wired || c._obs !== target) && !c._rafPending) {
+  if ((active || c._obs !== target) && !c._rafPending) {
     c._rafPending = true;
     requestAnimationFrame(function() {
       c._rafPending = false;

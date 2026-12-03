@@ -86,6 +86,14 @@ window.HELP_MODAL_HTML = `
           </div>
         </div>
 
+        <div class="help-step">
+          <div class="help-step-badge">8</div>
+          <div class="help-step-content">
+            <div class="help-step-title">Control a real ESP32 over USB</div>
+            <div class="help-step-desc">This desktop-only feature connects SensorsHub directly to an ESP32 through USB. Open <strong>Lessons → USB → ESP32 USB Companion</strong>, copy the sketch into Arduino IDE, upload it to the ESP32, and close Arduino Serial Monitor. Then open <strong>More → Physical hardware → Connect ESP32</strong>. Open <strong>ESP32 Control Panel</strong> from the same section to turn the real GPIO 15 LED on or off and change its brightness. This uses USB Web Serial, so it does not use the simulator or Wi-Fi.</div>
+          </div>
+        </div>
+
         <div class="help-tip">
           &#128161; <strong>Quick tip:</strong> Open <strong>Lessons</strong> and choose <strong>ESP32 LED Blink</strong> to drop a wired starter project, or place an <strong>ESP32</strong>, wire an LED <strong>+</strong> pin to <code>D2</code>, connect the LED <strong>-</strong> pin to <code>GND</code>, then press <strong>&#9654; Run</strong>.
         </div>

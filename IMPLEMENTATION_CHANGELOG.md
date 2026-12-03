@@ -2,6 +2,13 @@
 
 This file records all implemented changes, tests, and browser testing instructions.
 
+## Maintenance — LED burnout timing consistency
+
+- Matched the LED drawing warning threshold to the simulator's 8-second burnout timer.
+- Prevented an unsafe LED from being shown as burned out at 3 seconds while the execution engine still treated it as active until 8 seconds.
+- Fixed the SW-420 Component State display to use its actual `triggered` vibration state instead of the unrelated `detected` field.
+- Changed the HW-201 red IR pulse and receiver animation to appear only when the sensor is triggered, not while it is clear.
+
 ## Prototype — USB Web Serial ESP32 Control
 
 ### Changes
@@ -23,6 +30,8 @@ This file records all implemented changes, tests, and browser testing instructio
 - Replaced the state-dependent LED toggle with separate explicit LED ON and LED OFF buttons.
 - Made LED ON restore full brightness when the slider is at 0%, and made ON/OFF use PWM consistently.
 - Added an **ESP32 USB Companion** lesson containing the same uploadable sketch for copying.
+- Added beginner comments to the USB Companion sketch explaining upload, USB commands, and PWM brightness values.
+- Made the USB Companion lesson automatically place and wire an ESP32, resistor, and red LED on GPIO 15.
 - Added `LED_PWM` support for changing the real LED brightness.
 - Changed the physical companion LED pin from GPIO 2 to GPIO 15.
 - Added serial feedback for commands sent to the board and replies from the ESP32.

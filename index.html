@@ -1205,7 +1205,8 @@ window.addEventListener('resize', function() {
     if (c.type === 'ldr') return [String(s.light ?? 2000), 'sensor'];
     if (c.type === 'pir') return [s.motion ? 'MOTION' : 'STILL', s.motion ? 'warn' : 'dim'];
     if (c.type === 'button' || c.type === 'ky004') return [s.pressed ? 'PRESSED' : 'RELEASED', s.pressed ? 'on' : 'dim'];
-    if (c.type === 'flame' || c.type === 'hw201' || c.type === 'sw420') return [s.detected ? 'DETECTED' : 'CLEAR', s.detected ? 'warn' : 'dim'];
+    if (c.type === 'flame' || c.type === 'hw201') return [s.detected ? 'DETECTED' : 'CLEAR', s.detected ? 'warn' : 'dim'];
+    if (c.type === 'sw420') return [s.triggered ? 'VIBRATION' : 'CLEAR', s.triggered ? 'warn' : 'dim'];
     if (c.type === 'ssd1306') return [s.display ? 'DISPLAY ACTIVE' : 'READY', 'sensor'];
     return [s.on ? 'ON' : 'READY', s.on ? 'on' : 'neutral'];
   }

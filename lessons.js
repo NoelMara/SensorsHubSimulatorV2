@@ -20,9 +20,16 @@ var STARTER_LESSONS = {
   usb_companion: {
     title: 'ESP32 USB Companion',
     fileMode: 'ino',
-    ino: '#define LED_PIN 15\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  digitalWrite(LED_PIN, LOW);\n  Serial.begin(115200);\n  Serial.println("SensorsHub ESP32 ready");\n}\n\nvoid loop() {\n  if (Serial.available()) {\n    String command = Serial.readStringUntil(\'\\n\');\n    command.trim();\n    if (command == "LED_ON") {\n      digitalWrite(LED_PIN, HIGH);\n      Serial.println("STATE LED ON");\n    } else if (command == "LED_OFF") {\n      digitalWrite(LED_PIN, LOW);\n      Serial.println("STATE LED OFF");\n    } else if (command.startsWith("LED_PWM ")) {\n      int brightness = command.substring(8).toInt();\n      brightness = constrain(brightness, 0, 255);\n      analogWrite(LED_PIN, brightness);\n      Serial.print("STATE LED PWM ");\n      Serial.println(brightness);\n    }\n  }\n}',
+    ino: '// SensorsHub USB Companion\n// Upload this sketch to an ESP32, then close Arduino Serial Monitor.\n// SensorsHub sends these commands over USB to control the real LED.\n#define LED_PIN 15\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  digitalWrite(LED_PIN, LOW);\n  Serial.begin(115200);\n  Serial.println("SensorsHub ESP32 ready");\n}\n\nvoid loop() {\n  if (Serial.available()) {\n    // Read one command sent by the SensorsHub control panel.\n    String command = Serial.readStringUntil(\'\\n\');\n    command.trim();\n\n    if (command == "LED_ON") {\n      digitalWrite(LED_PIN, HIGH);\n      Serial.println("STATE LED ON");\n    } else if (command == "LED_OFF") {\n      digitalWrite(LED_PIN, LOW);\n      Serial.println("STATE LED OFF");\n    } else if (command.startsWith("LED_PWM ")) {\n      // LED_PWM uses a value from 0 (off) to 255 (full brightness).\n      int brightness = command.substring(8).toInt();\n      brightness = constrain(brightness, 0, 255);\n      analogWrite(LED_PIN, brightness);\n      Serial.print("STATE LED PWM ");\n      Serial.println(brightness);\n    }\n  }\n}',
     py: '',
-    build: function() {}
+    build: function() {
+      var mcu = placeLessonComponent('esp32', 70, 36);
+      var resistor = placeLessonComponent('resistor', 320, 190);
+      var led = placeLessonComponent('led_red', 470, 190);
+      connectLessonPins(resistor, 'A', mcu, 'D15');
+      connectLessonPins(led, '+', resistor, 'B');
+      connectLessonPins(led, '-', mcu, 'GND');
+    }
   },
   led_resistor: {
     title: 'ESP32 LED Fade',
