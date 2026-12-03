@@ -320,13 +320,29 @@ function getDefaultWireColor(w) {
   return '#7aa2f7';
 }
 
+var wireColorHistoryWire = null;
+
+function previewSelectedWireColor(color) {
+  if (!selectedWire || !/^#[0-9a-fA-F]{6}$/.test(color || '')) {
+    updateStatus('Select a wire first');
+    return;
+  }
+  if (wireColorHistoryWire !== selectedWire) {
+    saveState();
+    wireColorHistoryWire = selectedWire;
+  }
+  selectedWire.color = color;
+  if (typeof draw === 'function') draw();
+}
+
 function setSelectedWireColor(color) {
   if (!selectedWire || !/^#[0-9a-fA-F]{6}$/.test(color || '')) {
     updateStatus('Select a wire first');
     return;
   }
-  saveState();
+  if (wireColorHistoryWire !== selectedWire) saveState();
   selectedWire.color = color;
+  wireColorHistoryWire = null;
   updateStatus('Wire color changed');
   if (typeof draw === 'function') draw();
 }

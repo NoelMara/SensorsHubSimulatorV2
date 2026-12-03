@@ -224,7 +224,7 @@
           <div class="selected-wire-title">SELECTED WIRE <button type="button" onclick="clearSelectedWire()" aria-label="Clear selected wire">✕</button></div>
           <div id="selected-wire-label">No wire selected</div>
           <div class="selected-wire-actions">
-            <label class="wire-color-action" title="Change selected wire color"><input id="wire-color-picker" type="color" value="#7aa2f7" oninput="setSelectedWireColor(this.value)" onchange="setSelectedWireColor(this.value)"><span>Choose color</span></label>
+            <label class="wire-color-action" title="Change selected wire color"><input id="wire-color-picker" type="color" value="#7aa2f7" oninput="previewSelectedWireColor(this.value)" onchange="setSelectedWireColor(this.value)"><span>Choose color</span></label>
             <button class="wire-reset-action" type="button" onclick="resetSelectedWireColor()">Reset color</button>
           </div>
         </section>

@@ -12,6 +12,7 @@ This file records all implemented changes, tests, and browser testing instructio
 - Removed dragging from the large ESP32 Control Panel so it stays fixed and easier to use.
 - Removed the leftover grab cursor from the fixed ESP32 Control Panel header.
 - Added a mock Web Serial regression test covering connection, LED commands, brightness, disconnect, and port cleanup without physical hardware.
+- Made wire color changes appear immediately while saving only one Undo entry for the complete color-picker action.
 
 ## Maintenance — LED burnout timing consistency
 
