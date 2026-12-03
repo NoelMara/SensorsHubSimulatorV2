@@ -549,10 +549,12 @@ function chooseRecovery(choice) {
     return;
   }
   if (choice !== 'restore' || !project) return;
+    if (typeof running !== 'undefined' && running && typeof stopCode === 'function') stopCode();
     try { localStorage.removeItem(RECOVERY_KEY); } catch (e) {}
     _recoveryApplying = true;
     components = project.components;
     wires = project.wires;
+    if (typeof resetLoadedRuntimeState === 'function') resetLoadedRuntimeState();
     _savedContent.ino = project.code && project.code.ino || '';
     _savedContent.py = project.code && project.code.py || '';
     applyLoadedMode(project.fileMode === 'py' ? 'py' : 'ino');
@@ -664,6 +666,7 @@ function applyLoadedMode(mode) {
 
 function loadProjectFile(file) {
   if (!file) return;
+  if (typeof running !== 'undefined' && running && typeof stopCode === 'function') stopCode();
   var reader = new FileReader();
   reader.onload = function(event) {
     try {
@@ -681,6 +684,7 @@ function loadProjectFile(file) {
       _savedContent[window.fileMode] = getCode();
       components = project.components;
       wires = project.wires;
+      if (typeof resetLoadedRuntimeState === 'function') resetLoadedRuntimeState();
       _savedContent.ino = project.code && project.code.ino || '';
       _savedContent.py = project.code && project.code.py || '';
       applyLoadedMode(project.fileMode === 'py' ? 'py' : 'ino');

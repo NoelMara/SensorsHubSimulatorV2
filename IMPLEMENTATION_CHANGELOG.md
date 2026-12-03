@@ -8,6 +8,8 @@ This file records all implemented changes, tests, and browser testing instructio
 - Prevented an unsafe LED from being shown as burned out at 3 seconds while the execution engine still treated it as active until 8 seconds.
 - Fixed the SW-420 Component State display to use its actual `triggered` vibration state instead of the unrelated `detected` field.
 - Changed the HW-201 red IR pulse and receiver animation to appear only when the sensor is triggered, not while it is clear.
+- Stopped an active simulation before clearing the canvas, restoring recovery data, or loading a project file.
+- Reset temporary component activity when loading a project while preserving the circuit, code, and adjustable sensor values.
 
 ## Prototype — USB Web Serial ESP32 Control
 

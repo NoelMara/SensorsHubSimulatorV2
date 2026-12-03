@@ -372,6 +372,9 @@ function mkId() {
 }
 
 function clearAll() {
+  if (typeof running !== 'undefined' && running && typeof stopCode === 'function') {
+    stopCode();
+  }
   saveState();
   components = [];
   wires = [];
@@ -919,6 +922,42 @@ function createSSD1306(x, y) {
   c.pins.push({ name: 'SDA', x: x + 45, y: y - 75, side: 'top', type: 'i2c', color: '#3ddc84' });
 
   return c;
+}
+
+// Project files restore the circuit design, not a stale moment from a previous run.
+// Keep user-adjusted sensor values, but clear temporary activity and output state.
+function resetLoadedRuntimeState() {
+  components.forEach(function(comp) {
+    var state = comp.state || (comp.state = {});
+    if (comp.type === 'led') {
+      state.on = false;
+      state.brightness = 0;
+      state.unsafeSince = 0;
+      state.damaged = false;
+      state.fault = '';
+      state._unsafeWarned = false;
+    } else if (comp.type === 'button' || comp.type === 'ky004') {
+      state.pressed = false;
+    } else if (comp.type === 'pir') {
+      state.motion = false;
+    } else if (comp.type === 'flame' || comp.type === 'hw201') {
+      state.detected = false;
+    } else if (comp.type === 'sw420') {
+      state.triggered = false;
+    } else if (comp.type === 'buzzer') {
+      state.playing = false;
+    } else if (comp.type === 'servo') {
+      state.angle = 90;
+    } else if (comp.type === 'ssd1306') {
+      state.display = Array.from({ length: 8 }, function() {
+        return Array.from({ length: 128 }, function() { return 0; });
+      });
+    }
+    delete comp._obs;
+    delete comp._fl;
+    delete comp._shake;
+    delete comp._rafPending;
+  });
 }
 
 function createResistor(x, y) {
