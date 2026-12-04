@@ -246,10 +246,10 @@
             <button type="button" class="physical-close" onclick="closePhysicalPanel()" aria-label="Close physical ESP32 panel">✕</button>
           </div>
           <div class="physical-body">
-            <div class="physical-help"><strong>Before connecting:</strong> open <strong>Lessons → ESP32 USB Companion</strong>, copy the code into Arduino IDE, upload it to the ESP32, and close Arduino Serial Monitor. Then use <strong>More → Connect ESP32</strong>. This panel controls the real LED on GPIO 15.</div>
+            <div class="physical-help"><strong>Before connecting:</strong> open <strong>Lessons → ESP32 USB Companion</strong>, copy the code into Arduino IDE, upload it to the ESP32, and close Arduino Serial Monitor. Then use <strong>More → Connect ESP32</strong>. The example controls an LED on default GPIO 15. You can change <code>LED_PIN</code> in the sketch and move the LED connection to another GPIO.</div>
             <div class="physical-section-title">What you can control</div>
             <div class="physical-capabilities">
-              <div class="physical-capability"><strong>LED ON / OFF</strong><span>Turn the real GPIO 15 LED on or off.</span></div>
+              <div class="physical-capability"><strong>LED ON / OFF</strong><span>Turn the real LED on or off. The example uses GPIO 15.</span></div>
               <div class="physical-capability"><strong>Brightness</strong><span>Change LED power from 0% to 100% using PWM.</span></div>
               <div class="physical-capability"><strong>More hardware</strong><span>Future controls can be added here for servos, buzzers, and sensors.</span></div>
             </div>
@@ -257,7 +257,7 @@
             <div class="physical-status" id="physical-status">Not connected</div>
             <button class="physical-connect" id="physical-connect" type="button" onclick="togglePhysicalESP32()">Connect ESP32</button>
             <div class="physical-control-row">
-              <span>LED on GPIO 15</span>
+              <span>LED pin (default GPIO 15)</span>
               <span class="physical-led-buttons"><button id="physical-led-on" type="button" onclick="setPhysicalLED(true)" disabled>ON</button><button id="physical-led-off" type="button" onclick="setPhysicalLED(false)" disabled>OFF</button></span>
             </div>
             <label class="physical-slider">Brightness <output id="physical-brightness-value">100%</output>
