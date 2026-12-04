@@ -58,7 +58,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">4</div>
           <div class="help-step-content">
             <div class="help-step-title">Write code in the matching mode</div>
-            <div class="help-step-desc">Open the <strong>{ } Editor</strong> and change the example code, or write your own. Choose Arduino or MicroPython to match your board.</div>
+            <div class="help-step-desc">Open <strong>More &rarr; { } Editor</strong> and change the example code, or write your own. Choose Arduino or MicroPython to match your board.</div>
           </div>
         </div>
 
@@ -178,8 +178,8 @@ window.HELP_MODAL_HTML = `
         <div class="help-step">
           <div class="help-step-badge">&#9673;</div>
           <div class="help-step-content">
-            <div class="help-step-title">Show component state</div>
-            <div class="help-step-desc">Open the <strong>☰ More</strong> menu and choose <strong>Show component state</strong> to display live hardware values such as LED brightness, sensor readings, button state, servo angle, and whether a resistor is present. Use the arrow in the panel to switch to <strong>Code Variables</strong>, which shows values created by your sketch. Choose the dashboard action again to hide the panel. It starts hidden so it does not cover the canvas.</div>
+            <div class="help-step-title">Show component state / Hide component state</div>
+            <div class="help-step-desc">On desktop, <strong>Component State</strong> is visible by default. It displays live hardware values such as LED brightness, sensor readings, button state, servo angle, and whether a resistor is present. Open <strong>More</strong> and choose <strong>Show/Hide Component State</strong> to hide or show it. Use the arrow in the panel to switch to <strong>Code Variables</strong>, which shows values created by your sketch. On mobile, open it from <strong>More</strong> when you need it.</div>
           </div>
         </div>
 
@@ -239,7 +239,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">{ }</div>
           <div class="help-step-content">
             <div class="help-step-title">Toggle the editor panel</div>
-            <div class="help-step-desc">Click <strong>{ } Editor</strong> in the toolbar to collapse the code panel and free more canvas space. Click it again to bring the editor back. On mobile, use the bottom tab bar to switch between Studio and Code.</div>
+            <div class="help-step-desc">Open <strong>More &rarr; { } Editor</strong> to collapse the code panel and free more canvas space. Choose it again to bring the editor back. On mobile, use the bottom tab bar to switch between Studio and Code.</div>
           </div>
         </div>
 
@@ -423,7 +423,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-shortcut-row"><div class="help-shortcut-keys">Click wire</div><div class="help-shortcut-label">Select a wire to change its color or reset its route</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys">Drag &#9670; diamond</div><div class="help-shortcut-label">Slide a straight wire piece to bend it</div></div>
           <div class="help-shortcut-row"><div class="help-shortcut-keys">Double-click &#9679; corner</div><div class="help-shortcut-label">Remove a bend (kept if the wire needs a corner)</div></div>
-          <div class="help-shortcut-row"><div class="help-shortcut-keys">Hold panel header</div><div class="help-shortcut-label">After about half a second, drag Serial Monitor, Serial Plotter, or Component State on desktop. Positions reset after refresh.</div></div>
+          <div class="help-shortcut-row"><div class="help-shortcut-keys">Hold panel header</div><div class="help-shortcut-label">After about half a second, drag Serial Monitor, Serial Plotter, or Component State on desktop. Positions reset after refresh. The ESP32 Control Panel stays fixed.</div></div>
         </div>
 
         <div class="help-shortcut-section">Mobile</div>

@@ -873,9 +873,11 @@ function createServo(x, y) {
     _servoSlider: { x: 0, y: 0, w: 100, h: 5, knobX: 0, knobY: 0, knobR: 9 }
   };
 
-  c.pins.push({ name: 'PWM', x: x, y: y, side: 'left', type: 'pwm',   color: '#dd7700' });
-  c.pins.push({ name: 'VCC', x: x, y: y, side: 'left', type: 'power', color: '#cc2222' });
-  c.pins.push({ name: 'GND', x: x, y: y, side: 'left', type: 'gnd',   color: '#8b7355' });
+  // Match drawServo's connector geometry immediately, so wiring and hit tests
+  // work correctly even before the first canvas redraw.
+  c.pins.push({ name: 'PWM', x: x - 88, y: y - 15, side: 'left', type: 'pwm',   color: '#dd7700' });
+  c.pins.push({ name: 'VCC', x: x - 88, y: y,      side: 'left', type: 'power', color: '#cc2222' });
+  c.pins.push({ name: 'GND', x: x - 88, y: y + 15, side: 'left', type: 'gnd',   color: '#8b7355' });
 
   return c;
 }

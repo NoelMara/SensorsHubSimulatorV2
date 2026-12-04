@@ -2,6 +2,22 @@
 
 This file records all implemented changes, tests, and browser testing instructions.
 
+## Code Review Item 11 — Help documentation sync
+
+- Updated the Help instructions to point beginners to `More → { } Editor`.
+- Clarified that Component State is visible by default on desktop and can be shown or hidden from More.
+- Clarified that Serial Monitor, Serial Plotter, and Component State can be dragged on desktop, while the ESP32 Control Panel stays fixed.
+
+## Code Review Item 10 — Servo pin initialization
+
+- Initialized Servo PWM, VCC, and GND pin coordinates when the component is created, matching the drawn connector layout before the first canvas redraw.
+- Prevented immediate wiring, hit testing, or project handling from seeing all Servo pins at the same temporary position.
+
+## Code Review Item 9 — Runtime input Undo isolation
+
+- Stopped live sensor sliders, button presses, switch toggles, joystick input, and similar testing controls from creating Undo entries.
+- Kept Undo history for permanent circuit edits such as moving components, wiring, deleting, and changing wire colors.
+
 ## Maintenance — ESP32 USB reconnect reliability
 
 - Reset the Web Serial bridge state when the ESP32 disconnects unexpectedly.

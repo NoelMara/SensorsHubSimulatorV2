@@ -1832,7 +1832,6 @@ function handleCanvasMouseDown(e) {
         var dx0 = x - s.knobX;
         var dy0 = y - s.knobY;
         if (dx0 * dx0 + dy0 * dy0 < s.knobR * s.knobR) {
-          saveState();
           dragging = { comp: c, type: 'ultrasonic-slider' };
           return;
         }
@@ -1843,7 +1842,6 @@ function handleCanvasMouseDown(e) {
         var dx1 = x - ts.knobX;
         var dy1 = y - ts.knobY;
         if (dx1 * dx1 + dy1 * dy1 < ts.knobR * ts.knobR) {
-          saveState();
           dragging = { comp: c, type: 'dht-temp' };
           return;
         }
@@ -1854,7 +1852,6 @@ function handleCanvasMouseDown(e) {
         var dx2 = x - hs.knobX;
         var dy2 = y - hs.knobY;
         if (dx2 * dx2 + dy2 * dy2 < hs.knobR * hs.knobR) {
-          saveState();
           dragging = { comp: c, type: 'dht-hum' };
           return;
         }
@@ -1865,7 +1862,6 @@ function handleCanvasMouseDown(e) {
         var dx3 = x - ss.knobX;
         var dy3 = y - ss.knobY;
         if (dx3 * dx3 + dy3 * dy3 < ss.knobR * ss.knobR) {
-          saveState();
           dragging = { comp: c, type: 'servo-slider' };
           return;
         }
@@ -1876,7 +1872,6 @@ function handleCanvasMouseDown(e) {
         var dx4 = x - ls.knobX;
         var dy4 = y - ls.knobY;
         if (dx4 * dx4 + dy4 * dy4 < ls.knobR * ls.knobR) {
-          saveState();
           dragging = { comp: c, type: 'ldr-slider' };
           return;
         }
@@ -1887,7 +1882,6 @@ function handleCanvasMouseDown(e) {
         var dx5 = x - jxs.knobX;
         var dy5 = y - jxs.knobY;
         if (dx5 * dx5 + dy5 * dy5 < jxs.knobR * jxs.knobR) {
-          saveState();
           dragging = { comp: c, type: 'joystick-x' };
           return;
         }
@@ -1898,7 +1892,6 @@ function handleCanvasMouseDown(e) {
         var dx6 = x - jys.knobX;
         var dy6 = y - jys.knobY;
         if (dx6 * dx6 + dy6 * dy6 < jys.knobR * jys.knobR) {
-          saveState();
           dragging = { comp: c, type: 'joystick-y' };
           return;
         }
@@ -1908,7 +1901,6 @@ function handleCanvasMouseDown(e) {
         var jdx = x - c.x;
         var jdy = y - c.y;
         if (jdx * jdx + jdy * jdy < 196) {
-          saveState();
           c.state.sw = !c.state.sw;
           updateStatus('Joystick SW: ' + (c.state.sw ? 'pressed' : 'released'));
           draw();
@@ -1924,7 +1916,6 @@ function handleCanvasMouseDown(e) {
             var dx7 = x - rgbSlider.knobX;
             var dy7 = y - rgbSlider.knobY;
             if (dx7 * dx7 + dy7 * dy7 < rgbSlider.knobR * rgbSlider.knobR) {
-              saveState();
               dragging = { comp: c, type: 'rgb-slider', slider: rgbSlider };
               return;
             }
@@ -1936,7 +1927,6 @@ function handleCanvasMouseDown(e) {
         var bdx = x - c.x;
         var bdy = y - c.y;
         if (bdx * bdx + bdy * bdy < 225) {
-          saveState();
           c.state.pressed = true;
           _heldButton = { comp: c };
           updateStatus('Button held');
@@ -1949,7 +1939,6 @@ function handleCanvasMouseDown(e) {
         var kdx = x - c.x;
         var kdy = y - c.y;
         if (kdx * kdx + kdy * kdy < 225) {
-          saveState();
           c.state.pressed = !c.state.pressed;
           updateStatus('Key Switch: ' + (c.state.pressed ? 'Pressed' : 'Released'));
           draw();
@@ -1960,7 +1949,6 @@ function handleCanvasMouseDown(e) {
         var vdx = x - c.x;
         var vdy = y - c.y;
         if (vdx * vdx + vdy * vdy < 225) {
-          saveState();
           c.state.triggered = !c.state.triggered;
           if (c.state.triggered) {
             c._shake = { startTime: Date.now() };
@@ -1975,7 +1963,6 @@ function handleCanvasMouseDown(e) {
         var fdx2 = x - fs.knobX;
         var fdy2 = y - fs.knobY;
         if (fdx2 * fdx2 + fdy2 * fdy2 < fs.knobR * fs.knobR) {
-          saveState();
           dragging = { comp: c, type: 'flame-slider' };
           return;
         }
@@ -1984,7 +1971,6 @@ function handleCanvasMouseDown(e) {
         var fdx = x - c.x;
         var fdy = y - c.y;
         if (fdx * fdx + fdy * fdy < 225) {
-          saveState();
           c.state.detected = !c.state.detected;
           c.state.analog = c.state.detected ? 200 : 4095;
           updateStatus('Flame: ' + (c.state.detected ? 'Detected!' : 'Clear'));
@@ -1996,7 +1982,6 @@ function handleCanvasMouseDown(e) {
         var odx = x - c.x;
         var ody = y - c.y;
         if (odx * odx + ody * ody < 324) {
-          saveState();
           c.state.detected = !c.state.detected;
           updateStatus('Obstacle: ' + (c.state.detected ? 'Detected!' : 'Clear'));
           draw();
