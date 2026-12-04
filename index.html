@@ -1227,12 +1227,27 @@ window.addEventListener('resize', function() {
     var names = Object.keys(source).filter(function(name) { return !/^__/.test(name); }).sort();
     if (count) count.textContent = names.length;
     if (!names.length) {
-      list.innerHTML = '<div class="dashboard-empty">Run code with variables to inspect them.</div>';
+      list.replaceChildren();
+      var empty = document.createElement('div');
+      empty.className = 'dashboard-empty';
+      empty.textContent = 'Run code with variables to inspect them.';
+      list.appendChild(empty);
       return;
     }
-    list.innerHTML = names.map(function(name) {
-      return '<div class="dashboard-row dashboard-variable-row"><span class="dashboard-name">' + name + '</span><span class="dashboard-value variable-value">' + variableText(source[name]) + '</span></div>';
-    }).join('');
+    list.replaceChildren();
+    names.forEach(function(name) {
+      var row = document.createElement('div');
+      row.className = 'dashboard-row dashboard-variable-row';
+      var nameNode = document.createElement('span');
+      nameNode.className = 'dashboard-name';
+      nameNode.textContent = name;
+      var valueNode = document.createElement('span');
+      valueNode.className = 'dashboard-value variable-value';
+      valueNode.textContent = variableText(source[name]);
+      row.appendChild(nameNode);
+      row.appendChild(valueNode);
+      list.appendChild(row);
+    });
   }
 
   function render() {
@@ -1244,20 +1259,59 @@ window.addEventListener('resize', function() {
       return;
     }
     if (count) count.textContent = components.length;
+    var activeRow = document.activeElement && document.activeElement.closest
+      ? document.activeElement.closest('.dashboard-row[data-component-id]')
+      : null;
+    var activeComponentId = activeRow ? activeRow.getAttribute('data-component-id') : null;
     if (!components.length) {
-      list.innerHTML = '<div class="dashboard-empty">Add a component to inspect its state.</div>';
+      list.replaceChildren();
+      var empty = document.createElement('div');
+      empty.className = 'dashboard-empty';
+      empty.textContent = 'Add a component to inspect its state.';
+      list.appendChild(empty);
       return;
     }
-    list.innerHTML = components.map(function(c, i) {
+    list.replaceChildren();
+    components.forEach(function(c, i) {
       var result = valueText(c);
       var missingPins = typeof getMissingPins === 'function' ? getMissingPins(c) : [];
       var wiringReady = missingPins.length === 0;
       var wiringText = wiringReady ? 'Ready' : 'Needs wiring: ' + missingPins.join(', ');
-      return '<div class="dashboard-row" role="button" tabindex="0" onpointerup="focusComponentFromDashboard(\'' + c.id + '\')" onkeydown="if(event.key===\'Enter\' || event.key===\' \'){event.preventDefault();focusComponentFromDashboard(\'' + c.id + '\')}" title="Focus component on canvas"><span class="dashboard-name">' +
-        (labels[c.type] || c.type) + ' ' + (i + 1) + '</span><span class="dashboard-reading"><span class="dashboard-value ' +
-        result[1] + '">' + result[0] + '</span><span class="dashboard-wiring ' +
-        (wiringReady ? 'ready' : 'needs-wiring') + '">' + wiringText + '</span></span></div>';
-    }).join('');
+      var row = document.createElement('div');
+      row.className = 'dashboard-row';
+      row.setAttribute('data-component-id', c.id);
+      row.setAttribute('role', 'button');
+      row.tabIndex = 0;
+      row.title = 'Focus component on canvas';
+      row.addEventListener('pointerup', function() { focusComponentFromDashboard(c.id); });
+      row.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          focusComponentFromDashboard(c.id);
+        }
+      });
+
+      var nameNode = document.createElement('span');
+      nameNode.className = 'dashboard-name';
+      nameNode.textContent = (labels[c.type] || c.type) + ' ' + (i + 1);
+      var reading = document.createElement('span');
+      reading.className = 'dashboard-reading';
+      var valueNode = document.createElement('span');
+      valueNode.className = 'dashboard-value ' + result[1];
+      valueNode.textContent = result[0];
+      var wiringNode = document.createElement('span');
+      wiringNode.className = 'dashboard-wiring ' + (wiringReady ? 'ready' : 'needs-wiring');
+      wiringNode.textContent = wiringText;
+      reading.appendChild(valueNode);
+      reading.appendChild(wiringNode);
+      row.appendChild(nameNode);
+      row.appendChild(reading);
+      list.appendChild(row);
+    });
+    if (activeComponentId) {
+      var restoredRow = list.querySelector('[data-component-id="' + CSS.escape(activeComponentId) + '"]');
+      if (restoredRow) restoredRow.focus();
+    }
   }
 
   setInterval(render, 250);

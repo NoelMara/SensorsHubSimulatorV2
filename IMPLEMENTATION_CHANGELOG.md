@@ -15,6 +15,8 @@ This file records all implemented changes, tests, and browser testing instructio
 - Made wire color changes appear immediately while saving only one Undo entry for the complete color-picker action.
 - Delayed wire-bend Undo history until the diamond handle actually moves, so clicking a wire diamond without moving it creates no Undo entry.
 - Delayed component-move Undo history until the component actually moves, so clicking a component without moving it creates no Undo entry.
+- Made Code Variables dashboard names and values render as literal text, so values such as `<hello>` no longer disappear as HTML.
+- Made Component State rows use safe text nodes and event listeners while preserving click and keyboard focus behavior.
 
 ## Maintenance — LED burnout timing consistency
 
