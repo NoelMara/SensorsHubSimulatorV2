@@ -36,6 +36,10 @@ function updatePhysicalBridgeUI(message) {
   });
   var slider = document.getElementById('physical-brightness');
   if (slider) slider.disabled = !physicalBridge.connected;
+  ['physical-buzzer-beep', 'physical-buzzer-frequency', 'physical-buzzer-duration'].forEach(function(id) {
+    var control = document.getElementById(id);
+    if (control) control.disabled = !physicalBridge.connected;
+  });
   if (typeof updateStatus === 'function' && message) updateStatus(message);
 }
 async function togglePhysicalESP32() {
@@ -78,6 +82,14 @@ async function setPhysicalBrightness(value) {
   var output = document.getElementById('physical-brightness-value');
   if (output) output.value = Math.round(physicalBridge.brightness / 255 * 100) + '%';
   if (physicalBridge.connected) await sendPhysicalCommand('LED_PWM ' + physicalBridge.brightness);
+}
+async function beepPhysicalBuzzer() {
+  var frequency = Number(document.getElementById('physical-buzzer-frequency').value);
+  var duration = Number(document.getElementById('physical-buzzer-duration').value);
+  frequency = Math.max(100, Math.min(5000, Math.round(frequency || 1000)));
+  duration = Math.max(50, Math.min(2000, Math.round(duration || 250)));
+  await sendPhysicalCommand('BUZZER ' + frequency + ' ' + duration);
+  updatePhysicalBridgeUI('Buzzer ' + frequency + ' Hz for ' + duration + ' ms');
 }
 async function readPhysicalESP32() {
   if (!physicalBridge.port || !physicalBridge.port.readable) return;

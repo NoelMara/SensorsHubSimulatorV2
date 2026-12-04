@@ -13,6 +13,20 @@ This file records all implemented changes, tests, and browser testing instructio
 - Removed the startup script that moved the button and replaced its click handler after page load.
 - Preserved the existing Connect/Disconnect behavior and menu appearance.
 
+## Physical ESP32 buzzer control
+
+- Added a buzzer control to the physical ESP32 panel with adjustable frequency and duration.
+- Added a separate `ESP32 USB Buzzer` lesson so the original LED-only lesson remains unchanged.
+- Added `BUZZER <frequency> <duration>` command handling to the buzzer lesson.
+
+## USB lesson naming clarification
+
+- Renamed the beginner-facing LED lesson from `ESP32 USB Companion` to `ESP32 USB LED Control`.
+- Explained that the lesson code is uploaded to the ESP32 so the website can control the real LED over USB.
+- Kept the internal lesson key unchanged so existing lesson loading continues to work.
+- Replaced the LED-only connection instructions with reusable setup steps for the LED, buzzer, and future physical controls.
+- Uses GPIO 26 as the default buzzer pin and clamps values to safe demo ranges.
+
 ## Code Review Item 12 — Physical USB command queue
 
 - Serialized ESP32 USB writes so only one Web Serial writer is active at a time.

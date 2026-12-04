@@ -90,7 +90,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">8</div>
           <div class="help-step-content">
             <div class="help-step-title">Control a real ESP32 over USB</div>
-            <div class="help-step-desc">This desktop-only feature connects SensorsHub directly to an ESP32 through USB. Open <strong>Lessons → USB → ESP32 USB Companion</strong>, copy the sketch into Arduino IDE, upload it to the ESP32, and close Arduino Serial Monitor. Then open <strong>More → Physical hardware → Connect ESP32</strong>. The example uses GPIO 15. To use another pin, change <code>LED_PIN</code> in the sketch, connect the real LED to that GPIO, and upload the sketch again. This uses USB Web Serial, so it does not use the simulator or Wi-Fi.</div>
+            <div class="help-step-desc">This desktop-only feature connects SensorsHub directly to an ESP32 through USB. Open <strong>Lessons → ESP32 USB Hardware → ESP32 USB LED Control</strong>. Copy the code into Arduino IDE and upload it to the ESP32; this code lets the website control the real LED. Close Arduino Serial Monitor, then open <strong>More → Physical hardware → Connect ESP32</strong>. The example uses GPIO 15. To use another pin, change <code>LED_PIN</code> in the sketch, connect the real LED to that GPIO, and upload the sketch again. This uses USB Web Serial, so it does not use the simulator or Wi-Fi.</div>
           </div>
         </div>
 
