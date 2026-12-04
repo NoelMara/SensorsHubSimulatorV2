@@ -2,6 +2,25 @@
 
 This file records all implemented changes, tests, and browser testing instructions.
 
+## Code Review Item 12 — Physical USB command queue
+
+- Serialized ESP32 USB writes so only one Web Serial writer is active at a time.
+- Coalesced pending `LED_PWM` slider commands so rapid dragging keeps only the newest brightness value.
+- Added a 120 ms trailing debounce so continuous slider movement waits until the user pauses, then sends only the newest brightness value.
+- Cleared pending commands when disconnecting to prevent stale writes after the ESP32 is unplugged.
+
+## Code Review Item 13 — Unexpected ESP32 USB disconnect
+
+- Added a Web Serial disconnect listener for unplugging the ESP32 while idle.
+- Reused the bridge cleanup behavior to clear the port, reader, pending commands, and connected status.
+- Kept the controls disabled and reconnectable without refreshing the page.
+
+## Code Review Item 14 — Physical LED brightness synchronization
+
+- Changed the physical ON/OFF controls to use `LED_PWM` consistently.
+- ON now uses the current brightness slider value, while OFF sends PWM 0.
+- Prevented the physical LED from jumping to full brightness when the slider is set lower.
+
 ## Code Review Item 11 — Help documentation sync
 
 - Updated the Help instructions to point beginners to `More → { } Editor`.
