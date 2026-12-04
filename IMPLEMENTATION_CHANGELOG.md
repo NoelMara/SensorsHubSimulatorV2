@@ -7,6 +7,12 @@ This file records all implemented changes, tests, and browser testing instructio
 - Clarified that GPIO15 is the default USB Companion LED pin, not a permanent requirement.
 - Added instructions explaining how to change `LED_PIN`, move the physical LED, and upload the sketch again for another GPIO.
 
+## Code Review Item 15 — Physical hardware menu structure
+
+- Placed the Connect ESP32 button directly inside the Physical hardware menu section.
+- Removed the startup script that moved the button and replaced its click handler after page load.
+- Preserved the existing Connect/Disconnect behavior and menu appearance.
+
 ## Code Review Item 12 — Physical USB command queue
 
 - Serialized ESP32 USB writes so only one Web Serial writer is active at a time.

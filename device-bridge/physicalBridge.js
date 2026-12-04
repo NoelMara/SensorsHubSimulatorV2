@@ -201,10 +201,6 @@ async function handleUnexpectedPhysicalDisconnect(event) {
   updatePhysicalBridgeUI('ESP32 USB disconnected');
 }
 document.addEventListener('DOMContentLoaded', function() {
-  var moreButton = document.getElementById('btn-physical-esp32');
-  var hardwareSection = document.querySelector('.physical-hardware-section');
-  if (moreButton && hardwareSection) hardwareSection.parentNode.insertBefore(moreButton, hardwareSection.nextSibling);
-  if (moreButton) moreButton.onclick = function() { togglePhysicalESP32(); closeMenus(); };
   if (navigator.serial && navigator.serial.addEventListener) {
     navigator.serial.addEventListener('disconnect', handleUnexpectedPhysicalDisconnect);
   }

@@ -247,7 +247,7 @@ window.HELP_MODAL_HTML = `
           <div class="help-step-badge">&#10003;</div>
           <div class="help-step-content">
             <div class="help-step-title">Code basics</div>
-            <div class="help-step-desc">Arduino code uses <code>setup()</code> once and <code>loop()</code> repeatedly. MicroPython code can start at the top and commonly repeats with <code>while True</code>. Both modes can read sensors, control lights and other parts, make decisions with <code>if</code>, repeat actions with loops, and print messages. Start with a lesson and change one small part at a time. If a command is not supported, Run reports it in the <strong>Serial</strong> monitor instead of silently skipping it.</div>
+            <div class="help-step-desc">Arduino code uses <code>setup()</code> once and <code>loop()</code> repeatedly. MicroPython code can start at the top and commonly repeats with <code>while True</code>. Both modes can read sensors, control lights and other parts, make decisions with <code>if</code>, repeat actions with loops, and print messages. Start with a lesson and change one small part at a time. If you use a command the simulator does not support, press <strong>Run</strong> and check the <strong>Serial</strong> monitor for a clear error message. The simulator reports the problem instead of silently ignoring the command.</div>
           </div>
         </div>
 

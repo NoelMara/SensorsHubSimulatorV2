@@ -907,7 +907,7 @@ canvas {
 
 /* ── Serial monitor ── */
 #physical-control-panel {
-  position:absolute; left:50%; top:50%; width:min(920px, calc(100% - 36px));
+  position:absolute; left:50%; top:50%; width:min(820px, calc(100% - 36px));
   height:min(620px, calc(100% - 36px));
   z-index:130; transform:translate(-50%, -50%);
   border:1px solid var(--border-strong); border-radius:14px;
