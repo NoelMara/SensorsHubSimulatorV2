@@ -32,6 +32,16 @@ This file records all implemented changes, tests, and browser testing instructio
 - The LED and buzzer USB lessons reply with `PONG`.
 - LED and buzzer controls stay disabled until the expected reply is received.
 - A clear status message appears when the correct SensorsHub lesson is not detected.
+
+## ESP32 USB button input
+
+- Added a separate `ESP32 USB Button` lesson using GPIO 4 with the internal pull-up resistor.
+- Added live `BUTTON 1` / `BUTTON 0` parsing for the physical panel.
+- The button state appears in the Serial Monitor and as `PRESSED` or `RELEASED` in the panel.
+- Changed the button lesson output from numeric `0`/`1` values to beginner-friendly `PRESSED`/`RELEASED` text.
+- Made the button lesson report its initial state, including when the button is already held during connection.
+- Changed the panel from `Not connected` to `Waiting for button` after the USB handshake succeeds.
+- Removed the duplicated capability summary so the actual control rows have more visible space.
 - Uses GPIO 26 as the default buzzer pin and clamps values to safe demo ranges.
 
 ## Code Review Item 12 — Physical USB command queue
@@ -928,3 +938,18 @@ Date: 2026-12-02
 3. Confirm the editor jumps to the reported line.
 4. Confirm that line has a red background and red gutter marker.
 5. Correct the code and run again; confirm the marker disappears.
+- Updated the ESP32 USB button lesson to print beginner-friendly `Button pressed` and `Button released` messages. The panel no longer presents GPIO 4 as a required default; the pin must match the uploaded sketch and physical wiring.
+- Clarified the complete physical ESP32 panel: LED, buzzer, and button controls operate on real USB-connected hardware, do not detect pins automatically, and do not change simulator components.
+- Added a button capability message so the ESP32 reports the GPIO configured in its sketch; the panel displays that reported GPIO while still reminding users to match the physical wiring.
+- Added a GPIO mismatch warning when the connected ESP32 button pin differs from the simulator button sketch pin.
+- Made mismatched ESP32 button readings invalid in the website: the panel keeps `Pin mismatch` and does not display or forward the physical button state as a valid result.
+- Made the button sketch resend its configured GPIO after every `PING`, so the website can identify the pin even when the ESP32 was powered on before connection.
+- Made the GPIO comparison refresh immediately when the simulator code changes, so users do not need to reload or reconnect after editing `BUTTON_PIN`.
+- Extended the comparison to include the simulator button's actual virtual wire, not only its `BUTTON_PIN` code value.
+- Added live virtual-wire checking while the ESP32 is connected, so moving the simulator button wire updates the mismatch state without a page refresh.
+- Treats a removed or missing simulator button wire as disconnected instead of allowing the physical reading through.
+- Prevented the live pin checker from repeatedly writing the same mismatch status message.
+- Added GPIO capability reports for the physical LED and buzzer lessons and displayed their reported pins in the control panel.
+- Added LED and buzzer code/wiring mismatch checks; their physical controls are disabled when the reported GPIO does not match the simulator.
+- Updated the physical-panel and Help instructions to explain reported GPIOs, simulator-versus-real hardware separation, and mismatch behavior for LED, buzzer, and button controls.
+- Changed the simulator button lesson to use explicit `if/else` output so it prints `Button pressed` and `Button released` instead of numeric `0`/`1`.

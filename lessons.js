@@ -255,11 +255,50 @@ var STARTER_LESSONS = {
 ['usb_companion', 'usb_buzzer'].forEach(function(id) {
   var usbLesson = STARTER_LESSONS[id];
   if (!usbLesson) return;
+  var capability = id === 'usb_companion' ? 'LED' : 'BUZZER';
+  var pinName = id === 'usb_companion' ? 'LED_PIN' : 'BUZZER_PIN';
   usbLesson.ino = usbLesson.ino.replace(
     '    command.trim();\n\n    if',
-    '    command.trim();\n\n    if (command == "PING") {\n      Serial.println("PONG");\n    } else if'
+    '    command.trim();\n\n    if (command == "PING") {\n      Serial.println("PONG");\n      Serial.print("CAP ' + capability + ' GPIO ");\n      Serial.println(' + pinName + ');\n    } else if'
+  );
+  usbLesson.ino = usbLesson.ino.replace(
+    '  Serial.println("SensorsHub ESP32 ' + (id === 'usb_companion' ? 'ready' : 'buzzer ready') + '");',
+    '  Serial.println("SensorsHub ESP32 ' + (id === 'usb_companion' ? 'ready' : 'buzzer ready') + '");\n  Serial.print("CAP ' + capability + ' GPIO ");\n  Serial.println(' + pinName + ');'
   );
 });
+
+STARTER_LESSONS.usb_button = {
+  title: 'ESP32 USB Button',
+  fileMode: 'ino',
+  ino: '// SensorsHub ESP32 USB Button\n// Change BUTTON_PIN and the physical button wiring together.\n#define BUTTON_PIN 4\n\nint lastReading = HIGH;\n\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  Serial.begin(115200);\n  Serial.println("SensorsHub ESP32 button ready");\n}\n\nvoid loop() {\n  if (Serial.available()) {\n    String command = Serial.readStringUntil(\'\\n\');\n    command.trim();\n    if (command == "PING") {\n      Serial.println("PONG");\n    }\n  }\n\n  int reading = digitalRead(BUTTON_PIN);\n  if (reading != lastReading) {\n    Serial.println(reading == LOW ? "Button pressed" : "Button released");\n    lastReading = reading;\n  }\n  delay(20);\n}',
+  py: '',
+  build: function() {
+    var mcu = placeLessonComponent('esp32', 70, 36);
+    var button = placeLessonComponent('button', 350, 190);
+    connectLessonPins(button, 'P1', mcu, 'D4');
+    connectLessonPins(button, 'P2', mcu, 'GND');
+  }
+};
+STARTER_LESSONS.usb_button.ino = STARTER_LESSONS.usb_button.ino.replace(
+  'Serial.println(reading == LOW ? "Button pressed" : "Button released");',
+  'Serial.println(reading == LOW ? "Button pressed" : "Button released");'
+);
+STARTER_LESSONS.usb_button.ino = STARTER_LESSONS.usb_button.ino.replace(
+  'int lastReading = HIGH;',
+  'int lastReading = -1;'
+);
+STARTER_LESSONS.usb_button.ino = STARTER_LESSONS.usb_button.ino.replace(
+  '  Serial.println("SensorsHub ESP32 button ready");',
+  '  Serial.println("SensorsHub ESP32 button ready");\n  Serial.print("CAP BUTTON GPIO ");\n  Serial.println(BUTTON_PIN);'
+);
+STARTER_LESSONS.usb_button.ino = STARTER_LESSONS.usb_button.ino.replace(
+  '      Serial.println("PONG");',
+  '      Serial.println("PONG");\n      Serial.print("CAP BUTTON GPIO ");\n      Serial.println(BUTTON_PIN);'
+);
+STARTER_LESSONS.usb_button.ino = STARTER_LESSONS.usb_button.ino.replace(
+  '    Serial.println(reading == LOW ? "Button pressed" : "Button released");',
+  '    if (reading == LOW) {\n      Serial.println("Button pressed");\n    } else {\n      Serial.println("Button released");\n    }'
+);
 
 function findLessonPin(comp, pinName) {
   if (!comp || !comp.pins) return null;

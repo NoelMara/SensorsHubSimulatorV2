@@ -130,6 +130,7 @@
     <div class="lesson-group-title">ESP32 USB Hardware</div>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('usb_companion')">🔌 ESP32 USB LED Control</button>
     <button class="menu-item" onclick="closeMenus(); loadStarterLesson('usb_buzzer')">🔊 ESP32 USB Buzzer</button>
+    <button class="menu-item" onclick="closeMenus(); loadStarterLesson('usb_button')">🔘 ESP32 USB Button</button>
   </div>
 </div>
 <div class="menu-pop" id="menu-more">
@@ -247,30 +248,29 @@
             <button type="button" class="physical-close" onclick="closePhysicalPanel()" aria-label="Close physical ESP32 panel">✕</button>
           </div>
           <div class="physical-body">
-            <div class="physical-help"><strong>Before using physical controls:</strong> open the matching lesson under <strong>Lessons → ESP32 USB Hardware</strong>. Copy its code into Arduino IDE and upload it to the ESP32. Close Arduino Serial Monitor, connect the required hardware to the pins shown in that lesson, then choose <strong>More → Connect ESP32</strong>. Each control below explains its default pin and purpose.</div>
-            <div class="physical-section-title">What you can control</div>
-            <div class="physical-capabilities">
-              <div class="physical-capability"><strong>LED ON / OFF</strong><span>Turn the real LED on or off. The example uses GPIO 15.</span></div>
-              <div class="physical-capability"><strong>Brightness</strong><span>Change LED power from 0% to 100% using PWM.</span></div>
-              <div class="physical-capability"><strong>Buzzer</strong><span>Play a tone on the example buzzer connected to GPIO 26.</span></div>
-            </div>
+            <div class="physical-help"><strong>Physical ESP32 only:</strong> this panel is a website control and status display for a real ESP32 connected by USB. It does not detect pins automatically, and it does not change the simulator components. Open the matching lesson under <strong>Lessons → ESP32 USB Hardware</strong>, upload its code with Arduino IDE, close Arduino Serial Monitor, and connect the real hardware as shown. If you change a pin in the sketch, change the physical wiring to the same pin.</div>
+            <div class="physical-note"><strong>Pin matching:</strong> the GPIO shown beside each control comes from the uploaded ESP32 sketch. The simulator code and virtual wire must use the same GPIO. A mismatch disables that physical control.</div>
             <div class="physical-section-title">Current controls</div>
             <div class="physical-status" id="physical-status">Not connected</div>
             <button class="physical-connect" id="physical-connect" type="button" onclick="togglePhysicalESP32()">Connect ESP32</button>
             <div class="physical-control-row">
-              <span>LED pin (default GPIO 15)</span>
+              <span>Physical LED <small id="physical-led-pin">GPIO not reported</small></span>
               <span class="physical-led-buttons"><button id="physical-led-on" type="button" onclick="setPhysicalLED(true)" disabled>ON</button><button id="physical-led-off" type="button" onclick="setPhysicalLED(false)" disabled>OFF</button></span>
             </div>
             <label class="physical-slider">Brightness <output id="physical-brightness-value">100%</output>
               <input id="physical-brightness" type="range" min="0" max="255" value="255" disabled oninput="setPhysicalBrightness(this.value)">
             </label>
             <div class="physical-control-row">
-              <span>Buzzer (default GPIO 26)</span>
+              <span>Physical buzzer <small id="physical-buzzer-pin">GPIO not reported</small></span>
               <button id="physical-buzzer-beep" type="button" onclick="beepPhysicalBuzzer()" disabled>BEEP</button>
             </div>
             <div class="physical-buzzer-settings">
               <label>Frequency <input id="physical-buzzer-frequency" type="number" min="100" max="5000" step="10" value="1000" disabled> Hz</label>
               <label>Duration <input id="physical-buzzer-duration" type="number" min="50" max="2000" step="50" value="250" disabled> ms</label>
+            </div>
+            <div class="physical-control-row">
+              <span>Button input <small id="physical-button-pin">GPIO not reported</small></span>
+              <output id="physical-button-status">Not connected</output>
             </div>
           </div>
         </section>
@@ -484,6 +484,8 @@ function setEditorContent(content, placeholder) {
     var ta = document.getElementById('code-textarea');
     if (ta) ta.value = editor.getValue();
     if (typeof scheduleRecoverySave === 'function') scheduleRecoverySave();
+    if (typeof refreshPhysicalButtonPinMatch === 'function') refreshPhysicalButtonPinMatch();
+    if (typeof refreshPhysicalCapabilityMatches === 'function') refreshPhysicalCapabilityMatches();
   });
 
   var ta = document.getElementById('code-textarea');

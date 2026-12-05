@@ -1,5 +1,5 @@
 // USB Web Serial bridge for controlling a real ESP32 from SensorsHub.
-var physicalBridge = { port: null, reader: null, buffer: '', connected: false, ready: false, busy: false };
+var physicalBridge = { port: null, reader: null, buffer: '', connected: false, ready: false, busy: false, buttonPinMismatch: false, buttonPin: null, pinCheckTimer: null, lastPinMessage: '', capabilityPins: {}, capabilityMismatch: {} };
 physicalBridge.ledOn = false;
 physicalBridge.brightness = 255;
 physicalBridge.commandQueue = [];
@@ -33,15 +33,96 @@ function updatePhysicalBridgeUI(message) {
   if (connect) connect.textContent = physicalBridge.connected ? 'Disconnect ESP32' : 'Connect ESP32';
   ['physical-led-on', 'physical-led-off'].forEach(function(id) {
     var led = document.getElementById(id);
-    if (led) led.disabled = !physicalBridge.connected || !physicalBridge.ready;
+    if (led) led.disabled = !physicalBridge.connected || !physicalBridge.ready || physicalBridge.capabilityMismatch.LED;
   });
   var slider = document.getElementById('physical-brightness');
-  if (slider) slider.disabled = !physicalBridge.connected || !physicalBridge.ready;
+  if (slider) slider.disabled = !physicalBridge.connected || !physicalBridge.ready || physicalBridge.capabilityMismatch.LED;
   ['physical-buzzer-beep', 'physical-buzzer-frequency', 'physical-buzzer-duration'].forEach(function(id) {
     var control = document.getElementById(id);
-    if (control) control.disabled = !physicalBridge.connected || !physicalBridge.ready;
+    if (control) control.disabled = !physicalBridge.connected || !physicalBridge.ready || physicalBridge.capabilityMismatch.BUZZER;
+  });
+  var buttonStatus = document.getElementById('physical-button-status');
+  if (buttonStatus && !physicalBridge.connected) buttonStatus.textContent = 'Not connected';
+  var buttonPin = document.getElementById('physical-button-pin');
+  if (buttonPin && !physicalBridge.connected) buttonPin.textContent = 'GPIO not reported';
+  ['physical-led-pin', 'physical-buzzer-pin'].forEach(function(id) {
+    var pin = document.getElementById(id);
+    if (pin && !physicalBridge.connected) pin.textContent = 'GPIO not reported';
   });
   if (typeof updateStatus === 'function' && message) updateStatus(message);
+}
+function refreshPhysicalButtonPinMatch() {
+  if (!physicalBridge.connected || !physicalBridge.buttonPin) return;
+  var source = typeof getCode === 'function' ? getCode() : '';
+  var simulatorPinMatch = String(source).match(/^\s*#define\s+BUTTON_PIN\s+(\d+)\s*$/mi);
+  if (!simulatorPinMatch) return;
+  var simulatorWiringPin = null;
+  if (typeof components !== 'undefined' && typeof wires !== 'undefined') {
+    var button = components.find(function(comp) { return comp.type === 'button'; });
+    if (button) {
+      var buttonPinId = button.id + '_P1';
+      for (var i = 0; i < wires.length; i++) {
+        var wire = wires[i];
+        var otherPinId = wire.pin1Id === buttonPinId ? wire.pin2Id : wire.pin2Id === buttonPinId ? wire.pin1Id : '';
+        var pinMatch = String(otherPinId).match(/_(?:D|GP)(\d+)$/i);
+        if (pinMatch) {
+          simulatorWiringPin = pinMatch[1];
+          break;
+        }
+      }
+    }
+  }
+  physicalBridge.buttonPinMismatch = simulatorPinMatch[1] !== String(physicalBridge.buttonPin) ||
+    simulatorWiringPin !== simulatorPinMatch[1];
+  if (physicalBridge.buttonPinMismatch) {
+    var simulatorDetail = simulatorWiringPin === null
+      ? 'simulator button wiring is missing'
+      : 'simulator code GPIO ' + simulatorPinMatch[1] + ', wiring GPIO ' + simulatorWiringPin;
+    var mismatchMessage = 'Pin mismatch: ' + simulatorDetail + ', ESP32 GPIO ' + physicalBridge.buttonPin;
+    if (physicalBridge.lastPinMessage === mismatchMessage) return;
+    physicalBridge.lastPinMessage = mismatchMessage;
+    updatePhysicalBridgeUI(mismatchMessage);
+    var status = document.getElementById('physical-button-status');
+    if (status) status.textContent = 'Pin mismatch';
+  } else if (physicalBridge.ready) {
+    var matchMessage = 'Pins match: GPIO ' + physicalBridge.buttonPin;
+    if (physicalBridge.lastPinMessage !== matchMessage) updatePhysicalBridgeUI(matchMessage);
+    physicalBridge.lastPinMessage = matchMessage;
+    var status = document.getElementById('physical-button-status');
+    if (status && status.textContent === 'Pin mismatch') status.textContent = 'Waiting for button';
+  }
+  refreshPhysicalCapabilityMatches();
+}
+function refreshPhysicalCapabilityMatches() {
+  if (!physicalBridge.connected || typeof getCode !== 'function') return;
+  var source = String(getCode());
+  var definitions = { LED: /#define\s+LED_PIN\s+(\d+)/i, BUZZER: /#define\s+BUZZER_PIN\s+(\d+)/i };
+  var componentsByType = { LED: ['led'], BUZZER: ['buzzer'] };
+  Object.keys(definitions).forEach(function(capability) {
+    var reported = physicalBridge.capabilityPins[capability];
+    var codeMatch = source.match(definitions[capability]);
+    if (!reported || !codeMatch) return;
+    var wiringPin = null;
+    if (typeof components !== 'undefined' && typeof wires !== 'undefined') {
+      var comp = components.find(function(item) { return componentsByType[capability].indexOf(item.type) !== -1; });
+      if (comp) {
+        var signalPin = capability === 'LED' ? '+' : '+';
+        var compPinId = comp.id + '_' + signalPin;
+        for (var i = 0; i < wires.length; i++) {
+          var wire = wires[i];
+          var other = wire.pin1Id === compPinId ? wire.pin2Id : wire.pin2Id === compPinId ? wire.pin1Id : '';
+          var pinMatch = String(other).match(/_(?:D|GP)(\d+)$/i);
+          if (pinMatch) { wiringPin = pinMatch[1]; break; }
+        }
+      }
+    }
+    var mismatch = String(reported) !== codeMatch[1] || wiringPin !== codeMatch[1];
+    physicalBridge.capabilityMismatch[capability] = mismatch;
+    if (mismatch) {
+      updatePhysicalBridgeUI(capability + ' pin mismatch');
+    }
+  });
+  updatePhysicalBridgeUI();
 }
 async function togglePhysicalESP32() {
   if (physicalBridge.busy) return;
@@ -53,10 +134,21 @@ async function togglePhysicalESP32() {
     await physicalBridge.port.open({ baudRate: 115200 });
     physicalBridge.connected = true;
     physicalBridge.ready = false;
+    physicalBridge.buttonPinMismatch = false;
+    physicalBridge.buttonPin = null;
+    physicalBridge.lastPinMessage = '';
+    physicalBridge.capabilityPins = {};
+    physicalBridge.capabilityMismatch = {};
     physicalBridge.buffer = '';
     updatePhysicalBridgeUI('USB connected; checking SensorsHub code...');
     readPhysicalESP32();
     sendPhysicalCommand('PING');
+    if (typeof setInterval === 'function') {
+      physicalBridge.pinCheckTimer = setInterval(function() {
+        refreshPhysicalButtonPinMatch();
+        refreshPhysicalCapabilityMatches();
+      }, 250);
+    }
     physicalBridge.handshakeTimer = setTimeout(function() {
       if (physicalBridge.connected && !physicalBridge.ready) updatePhysicalBridgeUI('USB connected, SensorsHub code not detected');
     }, 2000);
@@ -116,8 +208,36 @@ async function readPhysicalESP32() {
           if (physicalBridge.handshakeTimer) clearTimeout(physicalBridge.handshakeTimer);
           physicalBridge.handshakeTimer = null;
           updatePhysicalBridgeUI('SensorsHub code detected — controls ready');
+          var buttonStatus = document.getElementById('physical-button-status');
+          if (buttonStatus) buttonStatus.textContent = 'Waiting for button';
         }
-        serialWrite('[ESP32] ' + cleanLine, true);
+        var buttonPinMatch = cleanLine.match(/^CAP\s+BUTTON\s+GPIO\s+(\d+)$/i);
+        if (buttonPinMatch) {
+          var buttonPin = document.getElementById('physical-button-pin');
+          if (buttonPin) buttonPin.textContent = 'GPIO ' + buttonPinMatch[1];
+          physicalBridge.buttonPin = buttonPinMatch[1];
+          var source = typeof getCode === 'function' ? getCode() : '';
+          var simulatorPinMatch = String(source).match(/^\s*#define\s+BUTTON_PIN\s+(\d+)\s*$/mi);
+          physicalBridge.buttonPinMismatch = !!(simulatorPinMatch && simulatorPinMatch[1] !== buttonPinMatch[1]);
+          if (physicalBridge.buttonPinMismatch) {
+            updatePhysicalBridgeUI('Pin mismatch: simulator GPIO ' + simulatorPinMatch[1] + ', ESP32 GPIO ' + buttonPinMatch[1]);
+            if (buttonStatus) buttonStatus.textContent = 'Pin mismatch';
+          }
+          refreshPhysicalButtonPinMatch();
+        }
+        var capabilityMatch = cleanLine.match(/^CAP\s+(LED|BUZZER)\s+GPIO\s+(\d+)$/i);
+        if (capabilityMatch) {
+          var capabilityPin = document.getElementById('physical-' + capabilityMatch[1].toLowerCase() + '-pin');
+          if (capabilityPin) capabilityPin.textContent = 'GPIO ' + capabilityMatch[2];
+          physicalBridge.capabilityPins[capabilityMatch[1].toUpperCase()] = capabilityMatch[2];
+          refreshPhysicalCapabilityMatches();
+        }
+        var buttonMatch = cleanLine.match(/^(?:BUTTON\s+)?(?:Button\s+)?(PRESSED|RELEASED|[01])$/i);
+        if (buttonMatch) {
+          var buttonStatus = document.getElementById('physical-button-status');
+          if (!physicalBridge.buttonPinMismatch && buttonStatus) buttonStatus.textContent = /^(PRESSED|1)$/i.test(buttonMatch[1]) ? 'PRESSED' : 'RELEASED';
+        }
+        if (!buttonMatch || !physicalBridge.buttonPinMismatch) serialWrite('[ESP32] ' + cleanLine, true);
       });
     }
   } catch (error) {
@@ -201,6 +321,8 @@ async function disconnectPhysicalESP32() {
   if (physicalBridge.busy) return;
   physicalBridge.connected = false;
   physicalBridge.ready = false;
+  if (physicalBridge.pinCheckTimer) clearInterval(physicalBridge.pinCheckTimer);
+  physicalBridge.pinCheckTimer = null;
   physicalBridge.buffer = '';
   clearPhysicalCommandQueue();
   if (physicalBridge.handshakeTimer) clearTimeout(physicalBridge.handshakeTimer);
@@ -219,6 +341,8 @@ async function handleUnexpectedPhysicalDisconnect(event) {
   if (!physicalBridge.port || (event && event.port && event.port !== physicalBridge.port)) return;
   physicalBridge.connected = false;
   physicalBridge.ready = false;
+  if (physicalBridge.pinCheckTimer) clearInterval(physicalBridge.pinCheckTimer);
+  physicalBridge.pinCheckTimer = null;
   physicalBridge.buffer = '';
   clearPhysicalCommandQueue();
   if (physicalBridge.handshakeTimer) clearTimeout(physicalBridge.handshakeTimer);
