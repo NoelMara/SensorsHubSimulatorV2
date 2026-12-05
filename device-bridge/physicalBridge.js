@@ -49,6 +49,12 @@ function updatePhysicalBridgeUI(message) {
     var pin = document.getElementById(id);
     if (pin && !physicalBridge.connected) pin.textContent = 'GPIO not reported';
   });
+  if (!physicalBridge.connected) {
+    ['physical-led-status', 'physical-buzzer-status'].forEach(function(id) {
+      var status = document.getElementById(id);
+      if (status) status.textContent = 'Not connected';
+    });
+  }
   if (typeof updateStatus === 'function' && message) updateStatus(message);
 }
 function refreshPhysicalButtonPinMatch() {
@@ -121,6 +127,8 @@ function refreshPhysicalCapabilityMatches() {
     if (mismatch) {
       updatePhysicalBridgeUI(capability + ' pin mismatch');
     }
+    var statusElement = document.getElementById('physical-' + capability.toLowerCase() + '-status');
+    if (statusElement) statusElement.textContent = mismatch ? 'Pin mismatch' : 'Ready';
   });
   updatePhysicalBridgeUI();
 }
@@ -223,6 +231,8 @@ async function readPhysicalESP32() {
             updatePhysicalBridgeUI('Pin mismatch: simulator GPIO ' + simulatorPinMatch[1] + ', ESP32 GPIO ' + buttonPinMatch[1]);
             if (buttonStatus) buttonStatus.textContent = 'Pin mismatch';
           }
+          var buttonStatus = document.getElementById('physical-button-status');
+          if (buttonStatus) buttonStatus.textContent = physicalBridge.buttonPinMismatch ? 'Pin mismatch' : 'Ready';
           refreshPhysicalButtonPinMatch();
         }
         var capabilityMatch = cleanLine.match(/^CAP\s+(LED|BUZZER)\s+GPIO\s+(\d+)$/i);

@@ -952,4 +952,5 @@ Date: 2026-12-02
 - Added GPIO capability reports for the physical LED and buzzer lessons and displayed their reported pins in the control panel.
 - Added LED and buzzer code/wiring mismatch checks; their physical controls are disabled when the reported GPIO does not match the simulator.
 - Updated the physical-panel and Help instructions to explain reported GPIOs, simulator-versus-real hardware separation, and mismatch behavior for LED, buzzer, and button controls.
+- Added per-control status text in the physical panel: LED and buzzer show `Ready` or `Pin mismatch`, while the button shows `Ready`, `PRESSED`, `RELEASED`, or `Pin mismatch`.
 - Changed the simulator button lesson to use explicit `if/else` output so it prints `Button pressed` and `Button released` instead of numeric `0`/`1`.

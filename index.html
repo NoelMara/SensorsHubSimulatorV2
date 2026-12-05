@@ -254,14 +254,14 @@
             <div class="physical-status" id="physical-status">Not connected</div>
             <button class="physical-connect" id="physical-connect" type="button" onclick="togglePhysicalESP32()">Connect ESP32</button>
             <div class="physical-control-row">
-              <span>Physical LED <small id="physical-led-pin">GPIO not reported</small></span>
+              <span>Physical LED <small id="physical-led-pin">GPIO not reported</small> <small id="physical-led-status">Not connected</small></span>
               <span class="physical-led-buttons"><button id="physical-led-on" type="button" onclick="setPhysicalLED(true)" disabled>ON</button><button id="physical-led-off" type="button" onclick="setPhysicalLED(false)" disabled>OFF</button></span>
             </div>
             <label class="physical-slider">Brightness <output id="physical-brightness-value">100%</output>
               <input id="physical-brightness" type="range" min="0" max="255" value="255" disabled oninput="setPhysicalBrightness(this.value)">
             </label>
             <div class="physical-control-row">
-              <span>Physical buzzer <small id="physical-buzzer-pin">GPIO not reported</small></span>
+              <span>Physical buzzer <small id="physical-buzzer-pin">GPIO not reported</small> <small id="physical-buzzer-status">Not connected</small></span>
               <button id="physical-buzzer-beep" type="button" onclick="beepPhysicalBuzzer()" disabled>BEEP</button>
             </div>
             <div class="physical-buzzer-settings">
@@ -269,8 +269,7 @@
               <label>Duration <input id="physical-buzzer-duration" type="number" min="50" max="2000" step="50" value="250" disabled> ms</label>
             </div>
             <div class="physical-control-row">
-              <span>Button input <small id="physical-button-pin">GPIO not reported</small></span>
-              <output id="physical-button-status">Not connected</output>
+              <span>Button input <small id="physical-button-pin">GPIO not reported</small> <small id="physical-button-status">Not connected</small></span>
             </div>
           </div>
         </section>
