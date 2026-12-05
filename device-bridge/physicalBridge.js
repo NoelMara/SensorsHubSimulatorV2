@@ -1,10 +1,11 @@
 // USB Web Serial bridge for controlling a real ESP32 from SensorsHub.
-var physicalBridge = { port: null, reader: null, buffer: '', connected: false, busy: false };
+var physicalBridge = { port: null, reader: null, buffer: '', connected: false, ready: false, busy: false };
 physicalBridge.ledOn = false;
 physicalBridge.brightness = 255;
 physicalBridge.commandQueue = [];
 physicalBridge.commandPump = null;
 physicalBridge.commandTimer = null;
+physicalBridge.handshakeTimer = null;
 
 function openPhysicalPanel() {
   var panel = document.getElementById('physical-control-panel');
@@ -32,13 +33,13 @@ function updatePhysicalBridgeUI(message) {
   if (connect) connect.textContent = physicalBridge.connected ? 'Disconnect ESP32' : 'Connect ESP32';
   ['physical-led-on', 'physical-led-off'].forEach(function(id) {
     var led = document.getElementById(id);
-    if (led) led.disabled = !physicalBridge.connected;
+    if (led) led.disabled = !physicalBridge.connected || !physicalBridge.ready;
   });
   var slider = document.getElementById('physical-brightness');
-  if (slider) slider.disabled = !physicalBridge.connected;
+  if (slider) slider.disabled = !physicalBridge.connected || !physicalBridge.ready;
   ['physical-buzzer-beep', 'physical-buzzer-frequency', 'physical-buzzer-duration'].forEach(function(id) {
     var control = document.getElementById(id);
-    if (control) control.disabled = !physicalBridge.connected;
+    if (control) control.disabled = !physicalBridge.connected || !physicalBridge.ready;
   });
   if (typeof updateStatus === 'function' && message) updateStatus(message);
 }
@@ -51,9 +52,14 @@ async function togglePhysicalESP32() {
     physicalBridge.port = await navigator.serial.requestPort();
     await physicalBridge.port.open({ baudRate: 115200 });
     physicalBridge.connected = true;
+    physicalBridge.ready = false;
     physicalBridge.buffer = '';
-    updatePhysicalBridgeUI('ESP32 USB connected');
+    updatePhysicalBridgeUI('USB connected; checking SensorsHub code...');
     readPhysicalESP32();
+    sendPhysicalCommand('PING');
+    physicalBridge.handshakeTimer = setTimeout(function() {
+      if (physicalBridge.connected && !physicalBridge.ready) updatePhysicalBridgeUI('USB connected, SensorsHub code not detected');
+    }, 2000);
   } catch (error) {
     physicalBridge.connected = false;
     if (physicalBridge.port) {
@@ -102,7 +108,17 @@ async function readPhysicalESP32() {
       physicalBridge.buffer += decoder.decode(result.value, { stream: true });
       var lines = physicalBridge.buffer.split(/\r?\n/);
       physicalBridge.buffer = lines.pop() || '';
-      lines.forEach(function(line) { if (line.trim()) serialWrite('[ESP32] ' + line.trim(), true); });
+      lines.forEach(function(line) {
+        var cleanLine = line.trim();
+        if (!cleanLine) return;
+        if (cleanLine === 'PONG') {
+          physicalBridge.ready = true;
+          if (physicalBridge.handshakeTimer) clearTimeout(physicalBridge.handshakeTimer);
+          physicalBridge.handshakeTimer = null;
+          updatePhysicalBridgeUI('SensorsHub code detected — controls ready');
+        }
+        serialWrite('[ESP32] ' + cleanLine, true);
+      });
     }
   } catch (error) {
     if (physicalBridge.connected) {
@@ -184,8 +200,11 @@ function clearPhysicalCommandQueue() {
 async function disconnectPhysicalESP32() {
   if (physicalBridge.busy) return;
   physicalBridge.connected = false;
+  physicalBridge.ready = false;
   physicalBridge.buffer = '';
   clearPhysicalCommandQueue();
+  if (physicalBridge.handshakeTimer) clearTimeout(physicalBridge.handshakeTimer);
+  physicalBridge.handshakeTimer = null;
   if (physicalBridge.reader) {
     try { await physicalBridge.reader.cancel(); } catch (_) {}
   }
@@ -199,8 +218,11 @@ async function disconnectPhysicalESP32() {
 async function handleUnexpectedPhysicalDisconnect(event) {
   if (!physicalBridge.port || (event && event.port && event.port !== physicalBridge.port)) return;
   physicalBridge.connected = false;
+  physicalBridge.ready = false;
   physicalBridge.buffer = '';
   clearPhysicalCommandQueue();
+  if (physicalBridge.handshakeTimer) clearTimeout(physicalBridge.handshakeTimer);
+  physicalBridge.handshakeTimer = null;
   if (physicalBridge.reader) {
     try { await physicalBridge.reader.cancel(); } catch (_) {}
   }

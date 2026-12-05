@@ -70,7 +70,7 @@ vm.runInNewContext(source, context, { filename: 'physicalBridge.js' });
 
   await context.setPhysicalLED(true);
   await context.setPhysicalBrightness(128);
-  assert.deepStrictEqual(writer.writes, ['LED_PWM 255\n', 'LED_PWM 128\n']);
+  assert.deepStrictEqual(writer.writes, ['PING\n', 'LED_PWM 255\n', 'LED_PWM 128\n']);
 
   await context.disconnectPhysicalESP32();
   assert.strictEqual(context.physicalBridge.connected, false, 'bridge did not disconnect');

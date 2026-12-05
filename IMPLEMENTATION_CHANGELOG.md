@@ -25,6 +25,13 @@ This file records all implemented changes, tests, and browser testing instructio
 - Explained that the lesson code is uploaded to the ESP32 so the website can control the real LED over USB.
 - Kept the internal lesson key unchanged so existing lesson loading continues to work.
 - Replaced the LED-only connection instructions with reusable setup steps for the LED, buzzer, and future physical controls.
+
+## ESP32 connection handshake
+
+- The browser now sends `PING` after opening the USB port.
+- The LED and buzzer USB lessons reply with `PONG`.
+- LED and buzzer controls stay disabled until the expected reply is received.
+- A clear status message appears when the correct SensorsHub lesson is not detected.
 - Uses GPIO 26 as the default buzzer pin and clamps values to safe demo ranges.
 
 ## Code Review Item 12 — Physical USB command queue

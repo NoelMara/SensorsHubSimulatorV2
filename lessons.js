@@ -252,6 +252,15 @@ var STARTER_LESSONS = {
   }
 };
 
+['usb_companion', 'usb_buzzer'].forEach(function(id) {
+  var usbLesson = STARTER_LESSONS[id];
+  if (!usbLesson) return;
+  usbLesson.ino = usbLesson.ino.replace(
+    '    command.trim();\n\n    if',
+    '    command.trim();\n\n    if (command == "PING") {\n      Serial.println("PONG");\n    } else if'
+  );
+});
+
 function findLessonPin(comp, pinName) {
   if (!comp || !comp.pins) return null;
   for (var i = 0; i < comp.pins.length; i++) {
