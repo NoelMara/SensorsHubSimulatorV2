@@ -28,7 +28,14 @@ function updatePhysicalBridgeUI(message) {
     button.setAttribute('aria-pressed', physicalBridge.connected ? 'true' : 'false');
   }
   var status = document.getElementById('physical-status');
-  if (status) status.textContent = message || (physicalBridge.connected ? 'Connected by USB' : 'Not connected');
+  var actionStatus = document.getElementById('physical-action-status');
+  var isActionMessage = /^(?:LED|Buzzer)\b/i.test(String(message || ''));
+  if (isActionMessage) {
+    if (actionStatus) actionStatus.textContent = message;
+  } else if (status) {
+    status.textContent = message || (physicalBridge.connected ? 'Connected by USB' : 'Not connected');
+  }
+  if (!physicalBridge.connected && actionStatus) actionStatus.textContent = '';
   var connect = document.getElementById('physical-connect');
   if (connect) connect.textContent = physicalBridge.connected ? 'Disconnect ESP32' : 'Connect ESP32';
   ['physical-led-on', 'physical-led-off'].forEach(function(id) {
@@ -112,9 +119,13 @@ function refreshPhysicalCapabilityMatches() {
     if (typeof components !== 'undefined' && typeof wires !== 'undefined') {
       var comp = components.find(function(item) { return componentsByType[capability].indexOf(item.type) !== -1; });
       if (comp) {
+        var codePinName = 'D' + codeMatch[1];
+        if (capability === 'LED' && typeof componentConnectedToMcuPin === 'function' && componentConnectedToMcuPin(comp, '+', codePinName)) {
+          wiringPin = codeMatch[1];
+        }
         var signalPin = capability === 'LED' ? '+' : '+';
         var compPinId = comp.id + '_' + signalPin;
-        for (var i = 0; i < wires.length; i++) {
+        for (var i = 0; wiringPin === null && i < wires.length; i++) {
           var wire = wires[i];
           var other = wire.pin1Id === compPinId ? wire.pin2Id : wire.pin2Id === compPinId ? wire.pin1Id : '';
           var pinMatch = String(other).match(/_(?:D|GP)(\d+)$/i);

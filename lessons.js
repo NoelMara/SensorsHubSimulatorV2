@@ -257,6 +257,10 @@ var STARTER_LESSONS = {
   if (!usbLesson) return;
   var capability = id === 'usb_companion' ? 'LED' : 'BUZZER';
   var pinName = id === 'usb_companion' ? 'LED_PIN' : 'BUZZER_PIN';
+  if (id === 'usb_buzzer') {
+    usbLesson.ino = usbLesson.ino.replace("indexOf(' ', 8)", "indexOf(' ', 7)");
+    usbLesson.ino = usbLesson.ino.replace('substring(8, separator)', 'substring(7, separator)');
+  }
   usbLesson.ino = usbLesson.ino.replace(
     '    command.trim();\n\n    if',
     '    command.trim();\n\n    if (command == "PING") {\n      Serial.println("PONG");\n      Serial.print("CAP ' + capability + ' GPIO ");\n      Serial.println(' + pinName + ');\n    } else if'

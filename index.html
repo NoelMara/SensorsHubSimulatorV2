@@ -251,8 +251,10 @@
             <div class="physical-help"><strong>Physical ESP32 only:</strong> this panel is a website control and status display for a real ESP32 connected by USB. It does not detect pins automatically, and it does not change the simulator components. Open the matching lesson under <strong>Lessons → ESP32 USB Hardware</strong>, upload its code with Arduino IDE, close Arduino Serial Monitor, and connect the real hardware as shown. If you change a pin in the sketch, change the physical wiring to the same pin.</div>
             <div class="physical-note"><strong>Pin matching:</strong> the GPIO shown beside each control comes from the uploaded ESP32 sketch. The simulator code and virtual wire must use the same GPIO. A mismatch disables that physical control.</div>
             <div class="physical-section-title">Current controls</div>
-            <div class="physical-status" id="physical-status">Not connected</div>
-            <button class="physical-connect" id="physical-connect" type="button" onclick="togglePhysicalESP32()">Connect ESP32</button>
+            <div class="physical-status-strip">
+              <div><div class="physical-status" id="physical-status">Not connected</div><div class="physical-action-status" id="physical-action-status" aria-live="polite"></div></div>
+              <button class="physical-connect" id="physical-connect" type="button" onclick="togglePhysicalESP32()">Connect ESP32</button>
+            </div>
             <div class="physical-control-row">
               <span>Physical LED <small id="physical-led-pin">GPIO not reported</small> <small id="physical-led-status">Not connected</small></span>
               <span class="physical-led-buttons"><button id="physical-led-on" type="button" onclick="setPhysicalLED(true)" disabled>ON</button><button id="physical-led-off" type="button" onclick="setPhysicalLED(false)" disabled>OFF</button></span>

@@ -2,6 +2,10 @@
 
 This file records all implemented changes, tests, and browser testing instructions.
 
+## Physical USB controls
+
+- Fixed the ESP32 USB buzzer lesson so commands such as `BUZZER 1000 250` preserve the full frequency value instead of dropping its first digit.
+
 ## Physical ESP32 GPIO documentation
 
 - Clarified that GPIO15 is the default USB Companion LED pin, not a permanent requirement.
@@ -951,6 +955,7 @@ Date: 2026-12-02
 - Prevented the live pin checker from repeatedly writing the same mismatch status message.
 - Added GPIO capability reports for the physical LED and buzzer lessons and displayed their reported pins in the control panel.
 - Added LED and buzzer code/wiring mismatch checks; their physical controls are disabled when the reported GPIO does not match the simulator.
+- Fixed LED GPIO matching through the normal `MCU GPIO → resistor → LED` safety path, so the default USB LED lesson is recognized as correctly wired.
 - Updated the physical-panel and Help instructions to explain reported GPIOs, simulator-versus-real hardware separation, and mismatch behavior for LED, buzzer, and button controls.
 - Added per-control status text in the physical panel: LED and buzzer show `Ready` or `Pin mismatch`, while the button shows `Ready`, `PRESSED`, `RELEASED`, or `Pin mismatch`.
 - Changed the simulator button lesson to use explicit `if/else` output so it prints `Button pressed` and `Button released` instead of numeric `0`/`1`.

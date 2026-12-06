@@ -925,14 +925,16 @@ canvas {
 .physical-title { display:block; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.1em; }
 .physical-subtitle { display:block; margin-top:2px; color:var(--text-dim); font-size:8px; }
 .physical-close { border:0; background:transparent; color:var(--text-dim); cursor:pointer; font-size:14px; }
-.physical-body { padding:24px 28px 28px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-content:start; gap:18px 22px; color:var(--text-dim); font-size:11px; overflow:auto; }
+.physical-body { padding:18px 22px 22px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-content:start; gap:12px 18px; color:var(--text-dim); font-size:11px; overflow:auto; }
 .physical-help, .physical-section-title, .physical-capabilities { grid-column:1 / -1; }
 .physical-help { line-height:1.55; color:var(--text-dim); padding:12px 14px; border:1px solid rgba(94,184,255,.16); border-radius:10px; background:rgba(94,184,255,.055); }
 .physical-status { color:var(--green); font-family:var(--font-mono); }
+.physical-status-strip { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid rgba(94,184,255,.18); border-radius:10px; background:rgba(94,184,255,.055); }
+.physical-action-status { color:var(--text-muted); font-family:var(--font-mono); min-height:1.2em; margin-top:3px; font-size:10px; }
 .physical-connect, .physical-control-row button { border:1px solid var(--border); border-radius:7px; padding:7px 9px; background:rgba(94,184,255,.1); color:var(--text); cursor:pointer; font-size:10px; }
 .physical-connect:hover, .physical-control-row button:hover { background:rgba(94,184,255,.2); }
 .physical-connect:disabled, .physical-control-row button:disabled { opacity:.45; cursor:not-allowed; }
-.physical-control-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 0; border-top:1px solid rgba(255,255,255,.08); }
+.physical-control-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid rgba(255,255,255,.08); }
 .physical-section-title { color:var(--text-bright); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .physical-capabilities { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
 .physical-capability { min-height:82px; padding:14px; border:1px solid rgba(94,184,255,.16); border-radius:12px; background:rgba(94,184,255,.045); }
