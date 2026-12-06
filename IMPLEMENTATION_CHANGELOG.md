@@ -5,6 +5,7 @@ This file records all implemented changes, tests, and browser testing instructio
 ## Physical USB controls
 
 - Fixed the ESP32 USB buzzer lesson so commands such as `BUZZER 1000 250` preserve the full frequency value instead of dropping its first digit.
+- Kept LED and buzzer pin-mismatch details beside their affected controls instead of replacing the main USB connection status.
 
 ## Physical ESP32 GPIO documentation
 

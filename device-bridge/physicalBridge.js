@@ -94,12 +94,10 @@ function refreshPhysicalButtonPinMatch() {
     var mismatchMessage = 'Pin mismatch: ' + simulatorDetail + ', ESP32 GPIO ' + physicalBridge.buttonPin;
     if (physicalBridge.lastPinMessage === mismatchMessage) return;
     physicalBridge.lastPinMessage = mismatchMessage;
-    updatePhysicalBridgeUI(mismatchMessage);
     var status = document.getElementById('physical-button-status');
     if (status) status.textContent = 'Pin mismatch';
   } else if (physicalBridge.ready) {
     var matchMessage = 'Pins match: GPIO ' + physicalBridge.buttonPin;
-    if (physicalBridge.lastPinMessage !== matchMessage) updatePhysicalBridgeUI(matchMessage);
     physicalBridge.lastPinMessage = matchMessage;
     var status = document.getElementById('physical-button-status');
     if (status && status.textContent === 'Pin mismatch') status.textContent = 'Waiting for button';
@@ -136,7 +134,6 @@ function refreshPhysicalCapabilityMatches() {
     var mismatch = String(reported) !== codeMatch[1] || wiringPin !== codeMatch[1];
     physicalBridge.capabilityMismatch[capability] = mismatch;
     if (mismatch) {
-      updatePhysicalBridgeUI(capability + ' pin mismatch');
     }
     var statusElement = document.getElementById('physical-' + capability.toLowerCase() + '-status');
     if (statusElement) statusElement.textContent = mismatch ? 'Pin mismatch' : 'Ready';
@@ -157,7 +154,7 @@ async function togglePhysicalESP32() {
     physicalBridge.buttonPin = null;
     physicalBridge.lastPinMessage = '';
     physicalBridge.capabilityPins = {};
-    physicalBridge.capabilityMismatch = {};
+      physicalBridge.capabilityMismatch = {};
     physicalBridge.buffer = '';
     updatePhysicalBridgeUI('USB connected; checking SensorsHub code...');
     readPhysicalESP32();
