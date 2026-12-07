@@ -16,7 +16,8 @@ assert.doesNotMatch(source, /while loop exceeded ' \+ maxIterations/, 'old while
 assert.doesNotMatch(source, /for loop exceeded ' \+ maxIterations/, 'old for cap remains');
 const unrollSection = source.slice(source.indexOf('function unrollSimpleForBlocks'), source.indexOf('function makeTryMarker'));
 assert.doesNotMatch(unrollSection, /maxIterations\s*=\s*1000/, 'old preprocessing cap remains');
-assert.match(unrollSection, /for \(var value = info\.start; isForConditionTrue\(value, info\.op, info\.end\); value \+= info\.step\)/, 'large simple for loops are not fully expanded');
+assert.match(unrollSection, /maxUnrollIterations\s*=\s*10000/, 'simple for loops are missing the expansion safety limit');
+assert.match(unrollSection, /info\.step === 0/, 'zero-step for loops are not guarded');
 assert.match(source, /Warning: could not evaluate condition/, 'condition warning is missing');
 assert.match(source, /lastRuntimeSourceLine/, 'runtime error source line tracking is missing');
 assert.match(source, /showCodeError\(lastRuntimeSourceLine \+ 1, msg\)/, 'runtime errors do not highlight their source line');

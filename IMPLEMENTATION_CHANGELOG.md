@@ -7,6 +7,15 @@ This file records all implemented changes, tests, and browser testing instructio
 - Fixed the ESP32 USB buzzer lesson so commands such as `BUZZER 1000 250` preserve the full frequency value instead of dropping its first digit.
 - Kept LED and buzzer pin-mismatch details beside their affected controls instead of replacing the main USB connection status.
 
+## Simulator loop safety
+
+- Reset temporary `while`-loop execution state when starting or stopping a simulation.
+- Added a safety limit and direction checks for preprocessing simple `for` loops so malformed or extremely large loops cannot freeze the browser.
+
+## Simulator buzzer timing
+
+- Added automatic stopping for `tone(pin, frequency, duration)` after the requested duration, with timers cleared by `noTone()` and Stop.
+
 ## Physical ESP32 GPIO documentation
 
 - Clarified that GPIO15 is the default USB Companion LED pin, not a permanent requirement.

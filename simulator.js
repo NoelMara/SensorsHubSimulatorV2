@@ -30,6 +30,7 @@ let runtimeTryStack = [];
 let nextRuntimeTryId = 1;
 let runtimeWhileFrames = {};
 let runtimeForFrames = {};
+let toneTimers = {};
 let forExecutionStopped = false;
 let whileContinuationPending = false;
 let whileExecutionStopped = false;
@@ -2406,7 +2407,13 @@ function unrollSimpleForBlocks(sourceLines, sourceLineIndices) {
     var unrolledBody = unrollSimpleForBlocks(block.bodyLines, bodySubSource);
     var body = unrolledBody.lines || unrolledBody;
     var bodySrc = unrolledBody.sourceLines || [];
-    for (var value = info.start; isForConditionTrue(value, info.op, info.end); value += info.step) {
+    var unrollCount = 0;
+    var maxUnrollIterations = 10000;
+    for (var value = info.start; isForConditionTrue(value, info.op, info.end) && unrollCount < maxUnrollIterations; value += info.step) {
+      if (info.step === 0) break;
+      if ((info.op === '<' || info.op === '<=') && info.step < 0) break;
+      if ((info.op === '>' || info.op === '>=') && info.step > 0) break;
+      unrollCount++;
       outLines.push(info.varName + ' = ' + value + ';');
       if (sourceLineIndices) outSourceLines.push(srcLine);
       outLines.push.apply(outLines, body);
@@ -3794,6 +3801,7 @@ function findBraceIssue(source) {
 function runCode() {
   if (running) stopCode();
   if (typeof clearCodeError === 'function') clearCodeError();
+  runtimeWhileFrames = {};
   activeSwitchFrame = null;
   clearSerialOutput();
 
@@ -4393,7 +4401,10 @@ function tick() {
 
 function stopCode() {
   running = false;
+  runtimeWhileFrames = {};
   runtimeForFrames = {};
+  Object.keys(toneTimers).forEach(function(pin) { clearTimeout(toneTimers[pin]); });
+  toneTimers = {};
   forExecutionStopped = false;
   whileContinuationPending = false;
   whileExecutionStopped = false;
@@ -4699,13 +4710,25 @@ function executeLineWithDelay(line, phase, sourceLine) {
     return true;
   }
 
-  const toneM = l.match(/^tone\s*\(\s*(.+?)\s*,\s*(.+?)(?:\s*,\s*.+?)?\s*\)$/i);
+  const toneM = l.match(/^tone\s*\(\s*(.+?)\s*,\s*(.+?)(?:\s*,\s*(.+?))?\s*\)$/i);
   if (toneM) {
     const pin = requireResolvedPin(resolvePin(toneM[1]), 'tone', toneM[1]);
     if (pin !== null) {
       var toneFreq = evaluateMath(toneM[2]);
       if (toneFreq === null) toneFreq = parseFloat(parseValue(toneM[2]));
       applyBuzzerState(pin, true, toneFreq);
+      if (toneTimers[pin]) clearTimeout(toneTimers[pin]);
+      delete toneTimers[pin];
+      if (toneM[3] !== undefined) {
+        var toneDuration = evaluateMath(toneM[3]);
+        if (toneDuration === null) toneDuration = parseFloat(parseValue(toneM[3]));
+        if (isFinite(toneDuration) && toneDuration > 0) {
+          toneTimers[pin] = setTimeout(function() {
+            delete toneTimers[pin];
+            applyBuzzerState(pin, false, 0);
+          }, toneDuration);
+        }
+      }
     }
     return true;
   }
@@ -4714,6 +4737,8 @@ function executeLineWithDelay(line, phase, sourceLine) {
   if (noToneM) {
     const pin = requireResolvedPin(resolvePin(noToneM[1]), 'noTone', noToneM[1]);
     if (pin !== null) {
+      if (toneTimers[pin]) clearTimeout(toneTimers[pin]);
+      delete toneTimers[pin];
       applyBuzzerState(pin, false, 0);
     }
     return true;
