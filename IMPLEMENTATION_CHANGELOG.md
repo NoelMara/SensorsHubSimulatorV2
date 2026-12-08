@@ -16,6 +16,20 @@ This file records all implemented changes, tests, and browser testing instructio
 
 - Added automatic stopping for `tone(pin, frequency, duration)` after the requested duration, with timers cleared by `noTone()` and Stop.
 
+## ESP32 analog pins
+
+- Added `VP`/`VN` aliases for ESP32 analog input reads (`GPIO 36`/`GPIO 39`) and their virtual wiring names.
+
+## Circuit safety checks
+
+- Added warnings for obvious power mistakes such as `VCC`/`3V3` connected to ground or to a signal pin, and blocked Run for those invalid connections.
+- Added a simulator script cache version so circuit-safety updates load after a browser refresh.
+- Made manual circuit validation use the same `Cannot run` wording as the Run safety check.
+- Updated the successful validation message to confirm both pin completeness and power-connection checks.
+- Added detection for ground pins incorrectly connected to GPIO or other signal pins.
+- Changed the successful validation message to the beginner-friendly `No wiring problems found`.
+- Changed the success toast to the shorter `Circuit is Ready` while keeping the detailed status text.
+
 ## Physical ESP32 GPIO documentation
 
 - Clarified that GPIO15 is the default USB Companion LED pin, not a permanent requirement.

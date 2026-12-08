@@ -106,6 +106,7 @@ function getMCUPinCandidates(pinNumber) {
   if (mcu === 'pico') return ['GP' + pinNum];
   if (mcu === 'esp32') {
     var esp32Pins = ['D' + pinNum];
+    var analogAliases = { '36': 'VP', '39': 'VN' };
     var uartAliases = {
       '1': 'TX0',
       '3': 'RX0',
@@ -113,6 +114,7 @@ function getMCUPinCandidates(pinNumber) {
       '17': 'TX2'
     };
     if (uartAliases[pinNum]) esp32Pins.push(uartAliases[pinNum]);
+    if (analogAliases[pinNum]) esp32Pins.push(analogAliases[pinNum]);
     if (/^(RX|TX)\d$/i.test(raw)) esp32Pins.push(raw.toUpperCase());
     return esp32Pins;
   }
@@ -132,7 +134,11 @@ function mcuPinName(pinNumber) {
     '17': 'TX2'
   };
 
+  var analogAliases = { '36': 'VP', '39': 'VN' };
+
   if (/^(RX|TX)\d$/i.test(raw)) return raw.toUpperCase();
+  if (getActiveMCU() === 'esp32' && /^(VP|VN)$/i.test(raw)) return raw.toUpperCase();
+  if (getActiveMCU() === 'esp32' && analogAliases[pinNum]) return analogAliases[pinNum];
   return uartAliases[pinNum] || ('D' + pinNum);
 }
 
@@ -217,6 +223,44 @@ function getMissingPins(comp) {
   });
 }
 
+function getCircuitPolarityIssues() {
+  var issues = [];
+  var powerNames = { VCC: true, '3V3': true, VIN: true };
+  var groundNames = { GND: true, GND2: true, '-': true };
+  function endpointInfo(pinId) {
+    var comp = components.find(function(item) {
+      return typeof pinId === 'string' && pinId.indexOf(item.id + '_') === 0;
+    });
+    if (!comp || !Array.isArray(comp.pins)) return null;
+    var pinName = String(pinId).slice(comp.id.length + 1);
+    var pin = comp.pins.find(function(item) { return item.name === pinName; });
+    return pin ? { comp: comp, name: pinName, type: pin.type || 'signal' } : null;
+  }
+  wires.forEach(function(wire) {
+    var first = endpointInfo(wire.pin1Id);
+    var second = endpointInfo(wire.pin2Id);
+    if (!first || !second) return;
+    var firstPower = !!powerNames[first.name];
+    var secondPower = !!powerNames[second.name];
+    var firstGround = !!groundNames[first.name];
+    var secondGround = !!groundNames[second.name];
+    if ((firstPower && secondGround) || (firstGround && secondPower)) {
+      issues.push(getComponentLabel(first.comp) + ' ' + first.name + ' is connected to ' + getComponentLabel(second.comp) + ' ' + second.name);
+      return;
+    }
+    if (firstPower && !secondPower && !secondGround && second.type !== 'power') {
+      issues.push(getComponentLabel(first.comp) + ' ' + first.name + ' is connected to ' + getComponentLabel(second.comp) + ' ' + second.name);
+    } else if (secondPower && !firstPower && !firstGround && first.type !== 'power') {
+      issues.push(getComponentLabel(second.comp) + ' ' + second.name + ' is connected to ' + getComponentLabel(first.comp) + ' ' + first.name);
+    } else if (firstGround && !secondPower && !secondGround && second.type !== 'gnd') {
+      issues.push(getComponentLabel(first.comp) + ' ' + first.name + ' is connected to ' + getComponentLabel(second.comp) + ' ' + second.name);
+    } else if (secondGround && !firstPower && !firstGround && first.type !== 'gnd') {
+      issues.push(getComponentLabel(second.comp) + ' ' + second.name + ' is connected to ' + getComponentLabel(first.comp) + ' ' + first.name);
+    }
+  });
+  return issues;
+}
+
 function checkCircuit() {
   var incomplete = components.filter(function(comp) {
     return REQUIRED_PINS[comp.type] && getMissingPins(comp).length > 0;
@@ -225,9 +269,16 @@ function checkCircuit() {
     updateStatus('Add a component first');
     return;
   }
+  var polarityIssues = getCircuitPolarityIssues();
+  if (polarityIssues.length) {
+    var polarityMessage = 'Cannot run: ' + polarityIssues[0];
+    updateStatus(polarityMessage);
+    if (typeof showConnectionToast === 'function') showConnectionToast(polarityMessage);
+    return;
+  }
   if (!incomplete.length) {
-    updateStatus('Circuit ready: all required pins are connected');
-    if (typeof showConnectionToast === 'function') showConnectionToast('Circuit ready');
+    updateStatus('No wiring problems found');
+    if (typeof showConnectionToast === 'function') showConnectionToast('Circuit is Ready');
     return;
   }
   var first = incomplete[0];
@@ -255,6 +306,8 @@ function getUnwiredRequiredComponents() {
 }
 
 function getWiringBlockMessage() {
+  var polarityIssues = getCircuitPolarityIssues();
+  if (polarityIssues.length) return 'Cannot run: ' + polarityIssues[0];
   var incomplete = getUnwiredRequiredComponents();
   if (!incomplete.length) return '';
   var first = incomplete[0];
@@ -480,6 +533,8 @@ function resolvePin(arg) {
   if (/^RX0$/i.test(arg)) return 3;
   if (/^RX2$/i.test(arg)) return 16;
   if (/^TX2$/i.test(arg)) return 17;
+  if (getActiveMCU() === 'esp32' && /^VP$/i.test(arg)) return 36;
+  if (getActiveMCU() === 'esp32' && /^VN$/i.test(arg)) return 39;
 
   const n = parseInt(arg, 10);
   return isNaN(n) ? null : n;
@@ -1762,7 +1817,6 @@ function updateStructuredExecutionHighlight(sourceLines, index, phase, preferred
     updateExecutionHighlight(preferredIndex);
     return;
   }
-
   let fullIndex = fullLines.indexOf(sourceLines[index]);
   if (fullIndex < 0) {
     fullIndex = fullLines.findIndex(function(line, candidate) {

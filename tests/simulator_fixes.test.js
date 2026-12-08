@@ -32,6 +32,9 @@ assert.match(source, /else if \(runtimeMode === 'py'\) \{\s*sourceLine = i;/, 'M
 assert.match(source, /updateStructuredExecutionHighlight\(sourceLines, i, phase, sourceIndices && sourceIndices\[i\]\);/, 'structured branch lines should retain source mapping');
 assert.doesNotMatch(source, /function handleIfBlock[\s\S]*?while \(i < sourceLines\.length\) \{\s*updateStructuredExecutionHighlight/, 'if parser should not highlight structural scan lines');
 assert.match(source, /INPUT\|OUTPUT\|INPUT_PULLUP\|INPUT_PULLDOWN/, 'Arduino INPUT_PULLDOWN pin mode is missing');
+assert.match(source, /VP.*36|36.*VP/, 'ESP32 VP analog alias is missing');
+assert.match(source, /VN.*39|39.*VN/, 'ESP32 VN analog alias is missing');
+assert.match(source, /pinId\.indexOf\(item\.id \+ '_'\) === 0/, 'circuit safety checks must match full component IDs');
 assert.match(htmlSource, /function showCodeError\(line, message\)/, 'code error highlighting handler is missing');
 assert.match(htmlSource, /cm-error-line/, 'code error line styling hook is missing');
 assert.match(htmlSource, /setGutterMarker\(errorLine/, 'code error gutter marker is missing');
